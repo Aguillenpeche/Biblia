@@ -85,6 +85,17 @@ const ICONOS: Record<string, string> = {
   izq: 'M15 18l-6-6 6-6',
   der: 'M9 18l6-6-6-6',
 };
+// Símbolo de la app: libro abierto con cinta dorada, el mismo del icono.
+export const Simbolo = ({ ancho = 38 }: { ancho?: number }) => (
+  <svg className="simbolo" viewBox="-62 -42 124 88" width={ancho} height={(ancho * 88) / 124} aria-hidden="true">
+    <path
+      d="M0-22C-14-32-34-34-52-30V30C-34 26-14 28 0 38 14 28 34 26 52 30V-30C34-34 14-32 0-22ZM0-22V36"
+      fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"
+    />
+    <path d="M20-31L32-32V6L26 0 20 6Z" fill="var(--gold)" />
+  </svg>
+);
+
 const Ico = ({ n, lleno }: { n: string; lleno?: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={lleno ? 'lleno' : undefined}>
     <path d={ICONOS[n]} />
@@ -237,7 +248,11 @@ function App() {
   if (!libros.length)
     return (
       <div className="cargando">
-        {aviso || 'Abriendo la Sagrada Biblia…'}
+        <Simbolo ancho={150} />
+        <div className="marca-grande">
+          Sagrada <b>Biblia</b>
+        </div>
+        {aviso && <p>{aviso}</p>}
       </div>
     );
 
@@ -261,16 +276,17 @@ function App() {
             <Ico n="atras" />
             <span>{atras.v === 'libros' ? 'Libros' : l?.n}</span>
           </a>
-        ) : (
+        ) : titulo ? (
           <span />
-        )}
-        {titulo ? (
-          <div className="bt">{titulo}</div>
         ) : (
-          <div className="marca" aria-label="Sagrada Biblia">
-            Sagrada <b>Biblia</b>
-          </div>
+          <a className="marca" href="#/" aria-label="Sagrada Biblia, inicio">
+            <Simbolo />
+            <span>
+              Sagrada <b>Biblia</b>
+            </span>
+          </a>
         )}
+        {titulo && <div className="bt">{titulo}</div>}
         <div className="acciones">
           {ruta.v === 'cap' && (
             <button

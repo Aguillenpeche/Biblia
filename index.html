@@ -21,10 +21,29 @@
         document.documentElement.className = f;
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-BFqc6k2b.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BohFHYlS.css">
+    <script type="module" crossorigin src="./assets/index-CAT8jnKs.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B7qHhPxl.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <style>
+        #marca-inicial { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: #fff; }
+        html.noche #marca-inicial { background: #0e151f; }
+        html.claro #marca-inicial { background: #faf6ef; }
+        #marca-inicial svg { width: min(34vmin, 170px); height: auto; color: #5b3a87; }
+        html.noche #marca-inicial svg { color: #c9b2ec; }
+        #marca-inicial div { font: 800 min(9vmin, 44px)/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: -0.05em; color: #1d1a22; }
+        html.noche #marca-inicial div { color: #ece5d9; }
+        #marca-inicial b { color: #5b3a87; font-weight: inherit; }
+        html.noche #marca-inicial b { color: #c9b2ec; }
+      </style>
+      <div id="marca-inicial" aria-label="Sagrada Biblia">
+        <svg viewBox="-62 -42 124 88" aria-hidden="true">
+          <path d="M0-22C-14-32-34-34-52-30V30C-34 26-14 28 0 38 14 28 34 26 52 30V-30C34-34 14-32 0-22ZM0-22V36" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M20-31L32-32V6L26 0 20 6Z" fill="#c99a3e" />
+        </svg>
+        <div>Sagrada <b>Biblia</b></div>
+      </div>
+    </div>
   </body>
 </html>
