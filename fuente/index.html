@@ -35,6 +35,9 @@
         html.noche #marca-inicial div { color: #ece5d9; }
         #marca-inicial b { color: #5b3a87; font-weight: inherit; }
         html.noche #marca-inicial b { color: #c9b2ec; }
+        #ayuda-inicio { max-width: 22em; padding: 0 20px; font: 500 17px/1.5 -apple-system, sans-serif; text-align: center; color: #1d1a22; }
+        html.noche #ayuda-inicio { color: #ece5d9; }
+        #ayuda-inicio button { min-height: 46px; padding: 8px 22px; background: #5b3a87; border: 0; border-radius: 12px; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
       </style>
       <div id="marca-inicial" aria-label="Sagrada Biblia">
         <svg viewBox="-62 -42 124 88" aria-hidden="true">
@@ -42,22 +45,29 @@
           <path d="M20-31L32-32V6L26 0 20 6Z" fill="#c99a3e" />
         </svg>
         <div>Sagrada <b>Biblia</b></div>
+        <section id="ayuda-inicio" role="alert" hidden>
+          <p>La Biblia aún no se ha abierto. Comprueba la conexión e inténtalo de nuevo.</p>
+          <button type="button">Reintentar</button>
+        </section>
       </div>
     </div>
     <script>
-      // Si algo falla al arrancar, se muestra el error en vez de una pantalla en blanco.
-      function avisoError(m) {
-        var d = document.getElementById('error-arranque');
-        if (!d) {
-          d = document.createElement('div');
-          d.id = 'error-arranque';
-          d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:24px;z-index:99;background:#fff4f2;color:#7a1d12;border:1px solid #e8b4ab;border-radius:12px;padding:12px 14px;font:500 14px/1.4 -apple-system,sans-serif;white-space:pre-wrap';
-          document.body.appendChild(d);
+      // La ayuda pertenece al arranque. Cuando React monta la aplicación, la retira
+      // con el resto de la portada inicial. Los errores posteriores quedan en la consola.
+      (function () {
+        var ayuda = document.getElementById('ayuda-inicio');
+        ayuda.querySelector('button').addEventListener('click', function () { location.reload(); });
+        function comprobarInicio() {
+          if (ayuda.isConnected) ayuda.hidden = false;
         }
-        d.textContent = 'No se ha podido abrir la Biblia.\n' + m;
-      }
-      addEventListener('error', function (e) { avisoError(e.message || 'Error al cargar ' + (e.target && (e.target.src || e.target.href) || '')); }, true);
-      addEventListener('unhandledrejection', function (e) { avisoError(String(e.reason && e.reason.message || e.reason)); });
+        // Si el módulo queda pendiente, DOMContentLoaded puede tardar en llegar.
+        var espera = setTimeout(comprobarInicio, 15000);
+        document.addEventListener('DOMContentLoaded', function () {
+          clearTimeout(espera);
+          // Dejar que React sustituya la pantalla inicial en su primer renderizado.
+          setTimeout(comprobarInicio, 1200);
+        }, { once: true });
+      })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

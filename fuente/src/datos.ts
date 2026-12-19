@@ -11,7 +11,13 @@ let indice: Libro[] = [];
 const libros = new Map<number, Promise<Capitulo[]>>();
 
 export async function cargarIndice(): Promise<Libro[]> {
-  if (!indice.length) indice = await (await fetch(base + 'indice.json')).json();
+  if (!indice.length) {
+    const respuesta = await fetch(base + 'indice.json');
+    if (!respuesta.ok) throw new Error('No se pudo descargar el índice');
+    const libros = await respuesta.json();
+    if (!Array.isArray(libros) || libros.length !== 73) throw new Error('Índice incompleto');
+    indice = libros;
+  }
   return indice;
 }
 export const listaLibros = () => indice;
