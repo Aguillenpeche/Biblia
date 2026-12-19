@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/manrope';
 import './estilos.css';
@@ -767,9 +767,29 @@ const Creditos = () => (
   </p>
 );
 
+class Protector extends Component<{ children: ReactNode }, { error: string }> {
+  state = { error: '' };
+  static getDerivedStateFromError(e: unknown) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+  render() {
+    return this.state.error ? (
+      <div className="cargando">
+        <p>No se ha podido abrir la Biblia.</p>
+        <p>{this.state.error}</p>
+        <button className="probar" onClick={() => location.reload()}>Volver a intentar</button>
+      </div>
+    ) : (
+      this.props.children
+    );
+  }
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Protector>
+      <App />
+    </Protector>
   </StrictMode>,
 );
 

@@ -44,6 +44,21 @@
         <div>Sagrada <b>Biblia</b></div>
       </div>
     </div>
+    <script>
+      // Si algo falla al arrancar, se muestra el error en vez de una pantalla en blanco.
+      function avisoError(m) {
+        var d = document.getElementById('error-arranque');
+        if (!d) {
+          d = document.createElement('div');
+          d.id = 'error-arranque';
+          d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:24px;z-index:99;background:#fff4f2;color:#7a1d12;border:1px solid #e8b4ab;border-radius:12px;padding:12px 14px;font:500 14px/1.4 -apple-system,sans-serif;white-space:pre-wrap';
+          document.body.appendChild(d);
+        }
+        d.textContent = 'No se ha podido abrir la Biblia.\n' + m;
+      }
+      addEventListener('error', function (e) { avisoError(e.message || 'Error al cargar ' + (e.target && (e.target.src || e.target.href) || '')); }, true);
+      addEventListener('unhandledrejection', function (e) { avisoError(String(e.reason && e.reason.message || e.reason)); });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
