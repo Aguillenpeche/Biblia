@@ -138,15 +138,30 @@ a.row:active, .row a:active { background: var(--line2); }
 .row .t { flex: 1; min-width: 0; font-size: 17px; line-height: 1.3; }
 .row small { display: block; font: 520 13.5px/1.4 var(--fu); color: var(--soft); margin-top: 3px; }
 .row .ch { flex: none; width: 9px; height: 9px; border-right: 2px solid var(--soft); border-top: 2px solid var(--soft); transform: rotate(45deg); opacity: 0.55; margin-right: 4px; }
-.seguir {
-  display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 18px 0 0; padding: 14px 16px; border-radius: 14px;
-  background: var(--app); color: #fff;
+.testamento { margin-top: 26px; }
+
+/* ---------- portada ---------- */
+.portada { margin-top: clamp(14px, 4vw, 24px); border-radius: 23px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 8px 30px rgba(46, 27, 77, 0.1); }
+.escena { display: block; width: 100%; height: clamp(150px, 44vw, 230px); }
+.portada-cuerpo { padding: 20px clamp(16px, 5vw, 26px) clamp(18px, 5vw, 26px); text-align: center; }
+.portada .kk { font: 650 12px/1.3 var(--fu); letter-spacing: 0.18em; text-transform: uppercase; color: var(--app); margin: 0 0 8px; }
+.portada h1 { margin: 0; font: 800 min(2.5rem, 10vw)/1.05 var(--fu); letter-spacing: -0.05em; }
+.portada .sub { margin: 8px 0 0; font: 550 14.5px/1.4 var(--fu); color: var(--soft); }
+.hoy { display: block; margin: 20px 0 0; padding: 16px 18px 14px; border-radius: 16px; background: var(--tint); text-align: left; }
+.hoy small { display: block; font: 700 11.5px/1 var(--fu); letter-spacing: 0.12em; text-transform: uppercase; color: var(--app); margin-bottom: 9px; }
+.hoy q { display: block; font: 560 17px/1.5 var(--fu); color: var(--ink); quotes: '«' '»'; text-wrap: pretty; }
+.hoy cite { display: block; margin-top: 8px; font: 700 13.5px/1.2 var(--fu); font-style: normal; color: var(--app); }
+.empezar {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin-top: 16px; padding: 13px 16px; border-radius: 15px;
+  background: linear-gradient(180deg, #6b47a0, #4a2e73); color: #fff; text-align: left; box-shadow: 0 4px 14px rgba(63, 39, 99, 0.33), inset 0 1px 0 rgba(255, 255, 255, 0.19);
 }
-html.noche .seguir { color: #1a1225; }
-.seguir small { grid-column: 1; font: 650 12px/1.3 var(--fu); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
-.seguir span { grid-column: 1; font: 760 19px/1.3 var(--fu); }
-.seguir svg { grid-row: 1 / span 2; grid-column: 2; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.testamento { margin-top: 18px; }
+.empezar span { font: 760 17px/1.25 var(--fu); }
+.empezar small { display: block; font: 560 13.5px/1.3 var(--fu); opacity: 0.85; }
+.empezar svg, .accesos svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.accesos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.accesos a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; background: var(--line2); box-shadow: inset 0 0 0 1px var(--line); font: 700 15px/1 var(--fu); color: var(--app); }
+.accesos svg { width: 20px; height: 20px; }
+.empezar:active, .accesos a:active, .hoy:active { transform: scale(0.985); }
 .vacio { text-align: center; padding: 60px 10px; color: var(--soft); font-weight: 650; }
 .vacio svg { width: 40px; height: 40px; fill: none; stroke: var(--app); stroke-width: 1.6; stroke-linejoin: round; margin-bottom: 10px; }
 .quitar { flex: none; border: 0; background: var(--line2); color: var(--soft); border-radius: 20px; padding: 0 12px; height: 34px; font: 650 13.5px/1 var(--fu); }

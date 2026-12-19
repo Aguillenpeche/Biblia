@@ -7,6 +7,7 @@ import {
   type Bloque, type Capitulo, type Libro, type Resultado, type Trozo,
 } from './datos';
 import { crearLector, hayVoz, idVoz, vocesEs, type EstadoVoz } from './voz';
+import { Escena, useVersiculoDelDia } from './portada';
 
 /* ---------------- ajustes y datos guardados ---------------- */
 
@@ -429,15 +430,43 @@ function Libros({ libros, aj, cambiar, ultimo }: { libros: Libro[]; aj: Ajustes;
     return g;
   }, [libros, aj.testamento]);
   const u = ultimo && libros[ultimo.b] ? ultimo : null;
+  const hoy = useVersiculoDelDia();
+  const empezar = u ?? { b: 0, c: 1 };
   return (
     <>
-      {u && (
-        <a className="seguir" href={enlace({ v: 'cap', b: u.b, c: u.c })}>
-          <small>Seguir leyendo</small>
-          <span>{nombreCap(libros[u.b], u.c)}</span>
-          <Ico n="der" />
-        </a>
-      )}
+      <section className="portada">
+        <Escena />
+        <div className="portada-cuerpo">
+          <p className="kk">Universidad de Navarra</p>
+          <h1>Sagrada Biblia</h1>
+          <p className="sub">Antiguo y Nuevo Testamento · 73 libros</p>
+          {hoy && (
+            <a className="hoy" href={enlace({ v: 'cap', b: hoy.b, c: hoy.c, ver: hoy.v })}>
+              <small>Palabra de hoy</small>
+              <q>{hoy.texto}</q>
+              <cite>{hoy.ref}</cite>
+            </a>
+          )}
+          <a className="empezar" href={enlace({ v: 'cap', ...empezar })}>
+            <Ico n="libro" />
+            <span>
+              {u ? 'Seguir leyendo' : 'Empezar a leer'}
+              <small>{nombreCap(libros[empezar.b], empezar.c)}</small>
+            </span>
+            <Ico n="der" />
+          </a>
+          <div className="accesos">
+            <a href="#/buscar">
+              <Ico n="buscar" />
+              Buscar
+            </a>
+            <a href="#/guardados">
+              <Ico n="marca" />
+              Guardados
+            </a>
+          </div>
+        </div>
+      </section>
       <div className="seg testamento">
         <button className={aj.testamento === 'AT' ? 'on' : ''} onClick={() => cambiar({ testamento: 'AT' })}>
           Antiguo Testamento
