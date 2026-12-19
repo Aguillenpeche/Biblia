@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 410" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#b9cfe0"/><stop offset=".55" stop-color="#f3dcc4"/><stop offset="1" stop-color="#ffe9bf"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#fff2c8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd98f" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient>
+<linearGradient id="sol" x2="0" y2="1"><stop stop-color="#ffc56b"/><stop offset="1" stop-color="#ffe2a0"/></linearGradient>
+<linearGradient id="lago" x2=".2" y2="1"><stop stop-color="#bcd8d4"/><stop offset=".5" stop-color="#6f9fa6"/><stop offset="1" stop-color="#3b6b78"/></linearGradient>
+<linearGradient id="brillo" x2="0" y2="1"><stop stop-color="#fff0c6" stop-opacity=".9"/><stop offset="1" stop-color="#fff0c6" stop-opacity="0"/></linearGradient>
+<linearGradient id="orilla" x2="0" y2="1"><stop stop-color="#e9cf9c"/><stop offset="1" stop-color="#cfa96d"/></linearGradient>
+<linearGradient id="prado" x2="0" y2="1"><stop stop-color="#7f9a62"/><stop offset="1" stop-color="#4f6b45"/></linearGradient>
+</defs>
+<path d="M0 0h640v410H0z" fill="url(#cielo)"/>
+<circle cx="404" cy="176" r="120" fill="url(#halo)"/>
+<circle cx="404" cy="178" r="44" fill="url(#sol)"/>
+<g fill="#fffaf0" opacity=".85">
+<path d="M58 88c8-14 30-16 40-4 10-8 28-4 30 8h22c4 0 4 6 0 6H50c-6 0-6-8 0-10z"/>
+<path d="M470 62c6-10 22-12 30-3 8-6 20-3 22 6h16c3 0 3 5 0 5h-74c-4 0-4-6 0-8z" opacity=".8"/>
+<path d="M232 120h70c3 0 3 4 0 4h-70c-3 0-3-4 0-4zM540 132h60c3 0 3 4 0 4h-60c-3 0-3-4 0-4z" opacity=".7"/>
+</g>
+<g fill="none" stroke="#3f4f5c" stroke-width="3" stroke-linecap="round" opacity=".75">
+<path d="M292 96q6-7 12 0q6-7 12 0"/><path d="M322 80q5-6 10 0q5-6 10 0"/><path d="M270 116q4-5 8 0q4-5 8 0"/>
+</g>
+<path d="M0 214c50-30 96-44 150-38 50 6 84 26 130 30 38 3 62-14 98-14 46 0 70 22 108 22 50 0 92-34 154-30v46H0z" fill="#b5b7c4" opacity=".8"/>
+<path d="M0 232c60-20 120-26 176-18 46 7 70 20 118 20 52 0 90-24 150-22 70 2 120 22 196 14v40H0z" fill="#8fa3a6"/>
+<path d="M0 252h640v158H0z" fill="url(#lago)"/>
+<path d="M370 252h68l30 158H332z" fill="url(#brillo)" opacity=".75"/>
+<g stroke="#fff3cf" stroke-linecap="round" opacity=".75">
+<path d="M378 264h52M368 278h74M382 292h46M360 308h92M372 326h66" stroke-width="4"/>
+<path d="M60 276h48M140 300h36M520 272h56M548 300h40M90 330h60M500 338h50" stroke-width="3" opacity=".5"/>
+</g>
+<path d="M0 336c80-16 170-12 250 4 60 12 110 34 150 70H0z" fill="url(#orilla)"/>
+<path d="M0 364c70-10 140-6 200 10 40 11 66 22 86 36H0z" fill="url(#prado)"/>
+<path d="M640 322c-70 4-130 20-170 44-24 14-40 30-48 44h218z" fill="url(#prado)"/>
+<g transform="translate(250 346)">
+<path d="M-62 -6h124c-6 14-24 24-50 26h-28c-24-2-40-12-46-26z" fill="#7a4a2e"/>
+<path d="M-62 -6h124l-4 6h-116z" fill="#a86b40"/>
+<path d="M-40 4h80" stroke="#c48a55" stroke-width="3" stroke-linecap="round"/>
+<path d="M18 -6v-58" stroke="#5a3824" stroke-width="5" stroke-linecap="round"/>
+<path d="M-48 -4c10 6 26 8 40 4" fill="none" stroke="#e7d7b4" stroke-width="2.5" stroke-dasharray="3 4"/>
+<path d="M-56 2c-14 6-20 14-18 22 8-4 18-8 30-8z" fill="#d9c49a" opacity=".9"/>
+</g>
+<path d="M150 342c10 6 16 10 30 10M330 360c-10 6-12 10-8 16" fill="none" stroke="#b78f57" stroke-width="3" stroke-linecap="round"/>
+<g fill="#a98a63"><ellipse cx="360" cy="372" rx="12" ry="6"/><ellipse cx="378" cy="378" rx="8" ry="4"/><ellipse cx="128" cy="350" rx="9" ry="4"/></g>
+<g transform="translate(560 330)">
+<path d="M-6 80c4-30 2-56-8-78 10 8 16 20 18 32 4-14 12-26 24-32-12 20-16 48-14 78z" fill="#5d4632"/>
+<g fill="#6f8a5a"><ellipse cx="-30" cy="-6" rx="40" ry="22"/><ellipse cx="22" cy="-18" rx="44" ry="26"/><ellipse cx="-4" cy="-36" rx="36" ry="22"/><ellipse cx="54" cy="4" rx="30" ry="18"/></g>
+<g fill="#8fa975" opacity=".85"><ellipse cx="-18" cy="-14" rx="22" ry="10"/><ellipse cx="30" cy="-30" rx="24" ry="11"/><ellipse cx="60" cy="-4" rx="16" ry="8"/></g>
+</g>
+<g stroke="#3d5a3c" stroke-width="5" stroke-linecap="round" fill="none">
+<path d="M40 410c-2-20 2-36 10-48M58 410c0-14 6-26 14-34M24 410c-4-12-10-20-18-26"/>
+<path d="M470 410c0-16-4-28-12-36M486 410c2-14 8-24 16-30"/>
+</g>
+</svg>
