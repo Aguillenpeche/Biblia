@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" class="blanco">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>Sagrada Biblia</title>
+    <meta name="claude:search" content="App para leer la Sagrada Biblia completa en el móvil, con índice de los 73 libros, buscador de citas y palabras, capítulos guardados y lectura en voz alta. Estética limpia con letra Manrope, color morado y fondos Blanco, Claro y Noche." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+    <link rel="icon" href="icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Biblia" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script>
+      // Aplica el fondo guardado antes de pintar, para que no parpadee.
+      try {
+        var f = JSON.parse(localStorage.getItem('biblia:ajustes') || '{}').fondo || 'auto';
+        if (f === 'auto') f = matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'blanco';
+        document.documentElement.className = f;
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-BFqc6k2b.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BohFHYlS.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
