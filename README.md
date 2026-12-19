@@ -1,7 +1,12 @@
 # Sagrada Biblia
 
-App web para leer la Sagrada Biblia (Universidad de Navarra, EUNSA) en el móvil: índice de los 73 libros, buscador de citas y palabras, lectura en voz alta, capítulos guardados y uso sin conexión.
+[Leer la Biblia](https://aguillenpeche.github.io/Biblia/) · Universidad de Navarra, EUNSA
 
-Abrir: https://aguillenpeche.github.io/Biblia/ · En iPhone, en Safari: **Compartir → Añadir a pantalla de inicio**.
+Para instalarla en el iPhone, abre el enlace en Safari y pulsa **Compartir → Añadir a pantalla de inicio**. Deja que termine la primera descarga para poder leer los 73 libros sin conexión.
 
-La raíz contiene la app ya compilada. El código está en `fuente/`. Para recompilar, copia la carpeta `libros/` de la raíz en `fuente/public/libros/` y ejecuta `npm ci && npm run build` dentro de `fuente/`. Después copia el contenido de `fuente/dist/` en la raíz.
+- Busca palabras o citas como `Jn 3,16-18`, `Est 4,17aa` o [Ap 22,16-21](https://aguillenpeche.github.io/Biblia/#/l/73/22/16-21).
+- Toca un versículo para escuchar desde ahí, seleccionar un pasaje, guardarlo, subrayarlo o añadir una nota. Al compartir la cita, las notas quedan en tu dispositivo.
+- **Seguir leyendo** recupera el punto de lectura. En **Aa** puedes ajustar el aspecto, elegir la voz del dispositivo y buscar actualizaciones.
+- En **Más → Copias de seguridad** puedes recuperar tus datos o descargar una copia antes de cambiar de teléfono.
+
+La raíz contiene la aplicación compilada. En [fuente](fuente/) están el código y las instrucciones para verificar los textos y compilarla.

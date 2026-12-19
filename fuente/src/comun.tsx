@@ -1,0 +1,141 @@
+import { useRef, useLayoutEffect, useId, type ReactNode } from 'react';
+const ICONOS: Record<string, string> = {
+  'chevron-right': 'M9 5l7 7-7 7',
+  'chevron-left': 'M15 5l-7 7 7 7',
+  'calendar-days': 'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1',
+  'refresh-cw': 'M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6m6 4a9 9 0 0 1-16 5l-2-3m0 6v-6h6',
+  mas: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
+  cerrar: 'M6 6l12 12M6 18L18 6',
+  ampliar: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+  reducir: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
+  nota: 'M13 4H4v16h16v-9M9 15l1-4L19 2l3 3-9 9z',
+  compartir: 'M8 9H4v12h16V9h-4M12 15V2m-5 5l5-5 5 5',
+  visto: 'M4 13l5 5L20 6',
+  copia: 'M8 3h12v14h-4m0-10H4v14h12z',
+  sonido: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+  atras: 'M15 18l-6-6 6-6',
+  libro:
+    'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z',
+  buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',
+  marca: 'M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
+  play: 'M7 4l13 8-13 8z',
+  pausa: 'M7 4h3v16H7zM14 4h3v16h-3z',
+  ant: 'M19 20L9 12l10-8zM5 19V5',
+  sig: 'M5 4l10 8-10 8zM19 5v14',
+  stop: 'M6 6h12v12H6z',
+  izq: 'M15 18l-6-6 6-6',
+  der: 'M9 18l6-6-6-6',
+};
+// Símbolo de la app: libro abierto con cinta dorada, el mismo del icono.
+export const Simbolo = ({ ancho = 38 }: { ancho?: number }) => (
+  <svg
+    className="simbolo"
+    viewBox="-62 -42 124 88"
+    width={ancho}
+    height={(ancho * 88) / 124}
+    aria-hidden="true"
+  >
+    <path
+      d="M0-22C-14-32-34-34-52-30V30C-34 26-14 28 0 38 14 28 34 26 52 30V-30C34-34 14-32 0-22ZM0-22V36"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M20-31L32-32V6L26 0 20 6Z" fill="var(--gold)" />
+  </svg>
+);
+
+export const Ico = ({ n, lleno }: { n: string; lleno?: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className={lleno ? 'ico lleno' : 'ico'}>
+    <path d={ICONOS[n]} />
+  </svg>
+);
+
+export const Creditos = () => (
+  <p className="creditos">
+    Texto: Sagrada Biblia. Traducción y edición de la Facultad de Teología de la Universidad de Navarra.
+    EUNSA.
+  </p>
+);
+
+export const Icon = ({ name }: { name: string }) => <Ico n={name} />;
+export function Ventana({
+  titulo,
+  cerrar,
+  children,
+  tipo = '',
+  bloqueada = false,
+}: {
+  titulo: string;
+  cerrar: () => void;
+  children: ReactNode;
+  tipo?: string;
+  bloqueada?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null),
+    id = useId();
+  useLayoutEffect(() => {
+    const d = ref.current!,
+      estilo = document.documentElement.style,
+      anterior = estilo.overflow;
+    d.showModal();
+    estilo.overflow = 'hidden';
+    return () => {
+      estilo.overflow = anterior;
+      d.close();
+    };
+  }, []);
+  return (
+    <dialog
+      data-dialogo={tipo}
+      aria-labelledby={id}
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        cerrar();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current && !bloqueada) cerrar();
+      }}
+    >
+      <div className="hoja">
+        <div className="titulo-hoja">
+          <h2 id={id}>{titulo}</h2>
+          <button className="circulo" aria-label="Cerrar ventana" onClick={cerrar}>
+            <Ico n="cerrar" />
+          </button>
+        </div>
+        <div className="modal-content">{children}</div>
+      </div>
+    </dialog>
+  );
+}
+export function Fila<T extends string | number | boolean>({
+  valor,
+  opciones,
+  elegir,
+  grupo,
+}: {
+  valor: T;
+  opciones: [T, ReactNode, string?][];
+  elegir: (v: T) => void;
+  grupo: string;
+}) {
+  return (
+    <div className="seg" role="group" aria-label={grupo}>
+      {opciones.map(([v, t, alt]) => (
+        <button
+          key={String(v)}
+          aria-label={alt}
+          aria-pressed={v === valor}
+          className={v === valor ? 'on' : ''}
+          onClick={() => elegir(v)}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -4,10 +4,10 @@
 export type EstadoVoz = 'parada' | 'sonando' | 'pausa';
 type Frase = { bloque: number; texto: string };
 
-const synth: SpeechSynthesis | undefined = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
-export const hayVoz = () => Boolean(synth && window.SpeechSynthesisUtterance);
+const motor = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
+export const hayVoz = () => Boolean(motor() && window.SpeechSynthesisUtterance);
 export const idVoz = (v: SpeechSynthesisVoice) => v.voiceURI || `nombre:${v.lang}:${v.name}`;
-export const vocesEs = () => (synth?.getVoices() || []).filter((v) => /^es(?:[-_]|$)/i.test(v.lang));
+export const vocesEs = () => (motor()?.getVoices() || []).filter((v) => /^es(?:[-_]|$)/i.test(v.lang));
 
 // Parte el texto en frases de menos de 165 caracteres, por signos de puntuación.
 export function trocear(texto: string): string[] {
@@ -38,14 +38,18 @@ export function crearLector(o: Opciones) {
   let pos = 0;
   let estado: EstadoVoz = 'parada';
   let actual: SpeechSynthesisUtterance | null = null;
-  let vigilante = 0;
+  let vigilante = 0,
+    siguiente = 0;
 
-  const avisar = () => o.alCambiar(estado, estado === 'parada' ? -1 : cola[pos]?.bloque ?? -1);
+  const avisar = () => o.alCambiar(estado, estado === 'parada' ? -1 : (cola[pos]?.bloque ?? -1));
 
   function soltar() {
+    const propia = actual;
     actual = null;
     clearTimeout(vigilante);
-    synth?.cancel();
+    clearTimeout(siguiente);
+    // No interrumpir otras aplicaciones al navegar sin locución propia.
+    if (propia) motor()?.cancel();
   }
 
   function frase(texto: string, propia: boolean) {
@@ -71,6 +75,7 @@ export function crearLector(o: Opciones) {
     let empezada = false;
     const vigente = () => actual === u;
     const inicio = () => {
+      if (!vigente()) return;
       empezada = true;
       clearTimeout(vigilante);
     };
@@ -82,7 +87,7 @@ export function crearLector(o: Opciones) {
       actual = null;
       pos++;
       // Dejar que el motor libere la frase antes de la siguiente.
-      setTimeout(() => decir(), 40);
+      siguiente = window.setTimeout(() => decir(), 40);
     };
     u.onerror = (e) => {
       if (!vigente()) return;
@@ -93,8 +98,8 @@ export function crearLector(o: Opciones) {
       if (vigente() && !empezada) fallo('', false, reintento);
     }, 3500);
     try {
-      if (synth!.paused) synth!.resume();
-      synth!.speak(u);
+      if (motor()!.paused) motor()!.resume();
+      motor()!.speak(u);
     } catch {
       fallo('', false, reintento);
     }
@@ -104,7 +109,7 @@ export function crearLector(o: Opciones) {
     soltar();
     if (estado !== 'sonando') return;
     if (!empezada && !reintento && error !== 'not-allowed') {
-      setTimeout(() => decir(true), 60);
+      siguiente = window.setTimeout(() => decir(true), 60);
       return;
     }
     parar();
@@ -119,7 +124,10 @@ export function crearLector(o: Opciones) {
     soltar();
     cola = bloques.flatMap((texto, bloque) => trocear(texto).map((t) => ({ bloque, texto: t })));
     if (!cola.length) return;
-    pos = Math.max(0, cola.findIndex((f) => f.bloque >= desde));
+    pos = Math.max(
+      0,
+      cola.findIndex((f) => f.bloque >= desde),
+    );
     estado = 'sonando';
     decir();
   }
@@ -137,8 +145,11 @@ export function crearLector(o: Opciones) {
 
   function mover(n: -1 | 1) {
     if (estado === 'parada' || !cola.length) return;
-    const b = cola[pos].bloque + n;
-    const j = cola.findIndex((f) => f.bloque === b);
+    const origen = (cola[pos] ?? cola[cola.length - 1]).bloque;
+    const destino =
+      n > 0 ? cola.find((f) => f.bloque > origen) : [...cola].reverse().find((f) => f.bloque < origen);
+    if (!destino) return;
+    const j = cola.findIndex((f) => f.bloque === destino.bloque);
     if (j < 0) return;
     soltar();
     pos = j;
@@ -158,7 +169,17 @@ export function crearLector(o: Opciones) {
     if (!hayVoz()) return o.aviso('Este navegador no puede leer en voz alta.');
     if (estado === 'sonando') pausar();
     soltar();
-    synth!.speak(frase('En el principio existía el Verbo.', true));
+    const u = frase('En el principio existía el Verbo.', true);
+    actual = u;
+    u.onend = u.onerror = () => {
+      if (actual === u) actual = null;
+    };
+    try {
+      motor()!.speak(u);
+    } catch {
+      actual = null;
+      o.aviso('No se pudo probar la voz.');
+    }
   }
 
   return { empezar, pausar, mover, parar, probar, estado: () => estado };

@@ -9,8 +9,8 @@ Salida:
 Bloque:  [tipo, contenido]
   tipo "T" título de parte   "t" título de sección   "s" quién habla (Cantar)
   tipo "p" prosa   "l" verso de poema   "m" verso sangrado
-  contenido de p/l/m: lista de trozos; un número entero es un versículo, una lista [c, v] un
-  versículo que empieza otro capítulo (no ocurre tras la división), un texto es texto.
+  contenido de p/l/m: lista de trozos; un número entero es un versículo, una lista [etiqueta]
+  conserva letras y numeraciones dobles, una cadena es texto.
 Solo usa la biblioteca estándar y lxml.
 """
 import json, re, sys, zipfile, pathlib
@@ -31,7 +31,8 @@ VERSO = {'h6', 'h9', 's', 'h16', 'h21', 'h23', 'h14'}
 SANGRADO = {'h7', 'h8', 'h17', 'h22'}
 TITULO = {'h5', 'h12'}
 HABLA = {'h18', 'h19'}
-R_VER = re.compile(r'^tx-([0-9]?[A-Za-z]+)-(\d+)-(\d+)[a-z]*$')
+# Las cifras con dos numeraciones usan un guion bajo, por ejemplo tx-Dn-3-_92.
+R_VER = re.compile(r'^tx-([0-9]?[A-Za-z]+)-(\d+)-_?(\d+)[a-z]*$')
 R_CAP = re.compile(r'^tx-Cap-([0-9]?[A-Za-z]+)-(\d+)[a-z]?$')
 NS = {'o': 'http://www.idpf.org/2007/opf', 'n': 'http://www.daisy.org/z3986/2005/ncx/'}
 
@@ -72,7 +73,7 @@ class Lector:
             out.append(('c', m.group(1), int(m.group(2))))
         m = R_VER.match(idv)
         txt = limpio(el.text_content()).strip()
-        if m and re.fullmatch(r'\d+[a-z]?( ?\([\d,–-]+\))?', txt or ''):
+        if m and re.fullmatch(r'\d+[a-z]{0,2}( ?\([\d,–-]+\))?', txt or ''):
             out.append(('v', m.group(1), int(m.group(2)), txt))
             if el.tail:
                 out.append(limpio(el.tail))
@@ -216,10 +217,17 @@ def main(epub, salida):
             if el.tag == 'h1':
                 nombres_libro.append(limpio(el.text_content()).strip())
             lector.bloque(el)
-        if lector.libros and lector.libros[-1]['abr'] == 'Ap' and 22 in lector.libros[-1]['caps'] and len(lector.libros) == 73:
-            # Tras el Apocalipsis vienen introducciones y notas.
-            if 'tx-Cap-Ap-22' in z.read(archivo).decode('utf8'):
-                break
+        # El EPUB separa Ap 22,16-21 en un archivo posterior al inicio del capítulo.
+        # Finalizar solo después del epílogo, antes de las introducciones y notas.
+        if (len(lector.libros) == 73 and lector.libros[-1]['abr'] == 'Ap'
+                and any(re.fullmatch(r'tx-Ap-22-21m?', n.get('id', '')) for n in cuerpo.iter())):
+            break
+    else:
+        raise SystemExit('No se encontró el último versículo de Apocalipsis en este EPUB.')
+    epilogo = lector.libros[-1]['caps'][22]
+    finales = [v for tag, bloque in epilogo if tag in ('p','l','m') for v in bloque if isinstance(v,int)]
+    if finales[-6:] != list(range(16, 22)):
+        raise SystemExit('Epílogo de Apocalipsis incompleto.')
     libros = [l for l in lector.libros if l['caps']]
     if len(libros) != 73:
         raise SystemExit(f'Se esperaban 73 libros y hay {len(libros)}')

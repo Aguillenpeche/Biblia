@@ -57,27 +57,87 @@ export function versiculos(cap: Capitulo): [number, string, string][] {
 
 // Texto plano para escribir o comparar: sin tildes, minúsculas.
 export const plano = (s: string) =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ñ/g, 'n');
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/ñ/g, 'n');
 
 // Abreviaturas y nombres que entiende el buscador de citas.
 const EXTRA: Record<string, string[]> = {
-  Gn: ['gen', 'genesis'], Ex: ['exo', 'exodo'], Lv: ['lev', 'levitico'], Nm: ['num', 'numeros'],
-  Dt: ['deut', 'deuteronomio'], Jos: ['josue'], Jc: ['jue', 'jueces'], Rt: ['rut'],
-  '1S': ['1sam', '1 samuel'], '2S': ['2sam', '2 samuel'], '1R': ['1re', '1rey', '1 reyes'], '2R': ['2re', '2rey', '2 reyes'],
-  '1Cro': ['1cr', '1cron'], '2Cro': ['2cr', '2cron'], Esd: ['esdras'], Ne: ['neh', 'nehemias'],
-  Tb: ['tob', 'tobias'], Jdt: ['judit'], Est: ['ester'], '1M': ['1mac', '1 macabeos'], '2M': ['2mac', '2 macabeos'],
-  Jb: ['job'], Sal: ['sl', 'salmo', 'salmos', 'ps'], Pr: ['prov', 'proverbios'], Qo: ['ecl', 'qohelet', 'eclesiastes'],
-  Ct: ['cant', 'cantar', 'cantares'], Sb: ['sab', 'sabiduria'], Si: ['eclo', 'sir', 'eclesiastico', 'siracida'],
-  Is: ['isa', 'isaias'], Jr: ['jer', 'jeremias'], Lm: ['lam', 'lamentaciones'], Ba: ['bar', 'baruc'],
-  Ez: ['eze', 'ezequiel'], Dn: ['dan', 'daniel'], Os: ['oseas'], Jl: ['joel'], Am: ['amos'], Ab: ['abd', 'abdias'],
-  Jon: ['jonas'], Mi: ['miq', 'miqueas'], Na: ['nah', 'nahum'], Ha: ['hab', 'habacuc'], So: ['sof', 'sofonias'],
-  Ag: ['ageo'], Za: ['zac', 'zacarias'], Ml: ['mal', 'malaquias'],
-  Mt: ['mat', 'mateo'], Mc: ['mar', 'marcos', 'mr'], Lc: ['luc', 'lucas'], Jn: ['juan'], Hch: ['hechos', 'hech'],
-  Rm: ['rom', 'romanos'], '1Co': ['1cor', '1 corintios'], '2Co': ['2cor', '2 corintios'], Ga: ['gal', 'galatas'],
-  Ef: ['efe', 'efesios'], Flp: ['fil', 'filipenses'], Col: ['colosenses'], '1Ts': ['1tes', '1 tesalonicenses'],
-  '2Ts': ['2tes', '2 tesalonicenses'], '1Tm': ['1tim', '1 timoteo'], '2Tm': ['2tim', '2 timoteo'], Tt: ['tit', 'tito'],
-  Flm: ['filemon'], Hb: ['heb', 'hebreos'], St: ['sant', 'santiago'], '1P': ['1pe', '1 pedro'], '2P': ['2pe', '2 pedro'],
-  '1Jn': ['1 juan'], '2Jn': ['2 juan'], '3Jn': ['3 juan'], Jds: ['jud', 'judas'], Ap: ['apo', 'apocalipsis'],
+  Gn: ['gen', 'genesis'],
+  Ex: ['exo', 'exodo'],
+  Lv: ['lev', 'levitico'],
+  Nm: ['num', 'numeros'],
+  Dt: ['deut', 'deuteronomio'],
+  Jos: ['josue'],
+  Jc: ['jue', 'jueces'],
+  Rt: ['rut'],
+  '1S': ['1sam', '1 samuel'],
+  '2S': ['2sam', '2 samuel'],
+  '1R': ['1re', '1rey', '1 reyes'],
+  '2R': ['2re', '2rey', '2 reyes'],
+  '1Cro': ['1cr', '1cron'],
+  '2Cro': ['2cr', '2cron'],
+  Esd: ['esdras'],
+  Ne: ['neh', 'nehemias'],
+  Tb: ['tob', 'tobias'],
+  Jdt: ['judit'],
+  Est: ['ester'],
+  '1M': ['1mac', '1 macabeos'],
+  '2M': ['2mac', '2 macabeos'],
+  Jb: ['job'],
+  Sal: ['sl', 'salmo', 'salmos', 'ps'],
+  Pr: ['prov', 'proverbios'],
+  Qo: ['ecl', 'qohelet', 'eclesiastes'],
+  Ct: ['cant', 'cantar', 'cantares'],
+  Sb: ['sab', 'sabiduria'],
+  Si: ['eclo', 'sir', 'eclesiastico', 'siracida'],
+  Is: ['isa', 'isaias'],
+  Jr: ['jer', 'jeremias'],
+  Lm: ['lam', 'lamentaciones'],
+  Ba: ['bar', 'baruc'],
+  Ez: ['eze', 'ezequiel'],
+  Dn: ['dan', 'daniel'],
+  Os: ['oseas'],
+  Jl: ['joel'],
+  Am: ['amos'],
+  Ab: ['abd', 'abdias'],
+  Jon: ['jonas'],
+  Mi: ['miq', 'miqueas'],
+  Na: ['nah', 'nahum'],
+  Ha: ['hab', 'habacuc'],
+  So: ['sof', 'sofonias'],
+  Ag: ['ageo'],
+  Za: ['zac', 'zacarias'],
+  Ml: ['mal', 'malaquias'],
+  Mt: ['mat', 'mateo'],
+  Mc: ['mar', 'marcos', 'mr'],
+  Lc: ['luc', 'lucas'],
+  Jn: ['juan'],
+  Hch: ['hechos', 'hech'],
+  Rm: ['rom', 'romanos'],
+  '1Co': ['1cor', '1 corintios'],
+  '2Co': ['2cor', '2 corintios'],
+  Ga: ['gal', 'galatas'],
+  Ef: ['efe', 'efesios'],
+  Flp: ['fil', 'filipenses'],
+  Col: ['colosenses'],
+  '1Ts': ['1tes', '1 tesalonicenses'],
+  '2Ts': ['2tes', '2 tesalonicenses'],
+  '1Tm': ['1tim', '1 timoteo'],
+  '2Tm': ['2tim', '2 timoteo'],
+  Tt: ['tit', 'tito'],
+  Flm: ['filemon'],
+  Hb: ['heb', 'hebreos'],
+  St: ['sant', 'santiago'],
+  '1P': ['1pe', '1 pedro'],
+  '2P': ['2pe', '2 pedro'],
+  '1Jn': ['1 juan'],
+  '2Jn': ['2 juan'],
+  '3Jn': ['3 juan'],
+  Jds: ['jud', 'judas'],
+  Ap: ['apo', 'apocalipsis'],
 };
 const clave = (s: string) => plano(s).replace(/[\s.]/g, '');
 
@@ -90,24 +150,34 @@ export function buscarLibro(texto: string): number {
   return k.length >= 3 ? indice.findIndex((l) => clave(l.n).startsWith(k)) : -1;
 }
 
-export type Cita = { libro: number; cap: number; ver?: number };
+export const idVerso = (s: string) => s.match(/^\d+[a-z]{0,2}/i)?.[0].toLowerCase() || '';
+export type Cita = { libro: number; cap: number; ver?: string; hasta?: string };
 // «Jn 3,16», «juan 3:16», «1 Co 13», «Apocalipsis».
 export function leerCita(texto: string): Cita | null {
-  const m = texto.trim().match(/^([1-3]?\s*[^\d\s,:.][^\d,:]*?)\.?\s*(\d+)?(?:\s*[,:.]\s*(\d+))?\s*$/);
+  const m = texto
+    .trim()
+    .match(
+      /^([1-3]?\s*[^\d\s,:.][^\d,:]*?)\.?\s*(\d+)?(?:\s*[,:.]\s*(\d+[a-z]{0,2})(?:\s*[-–—]\s*(\d+[a-z]{0,2}))?)?\s*$/i,
+    );
   if (!m) return null;
   const libro = buscarLibro(m[1]);
   if (libro < 0) return null;
   const l = indice[libro];
   const cap = m[2] ? +m[2] : primerCap(l);
   if (cap > l.c || cap < primerCap(l)) return null;
-  return { libro, cap, ver: m[3] ? +m[3] : undefined };
+  return { libro, cap, ver: m[3]?.toLowerCase(), hasta: m[4]?.toLowerCase() };
 }
 
-export type Resultado = { libro: number; cap: number; ver: number; etq: string; texto: string };
+export type Resultado = { libro: number; cap: number; ver: string; etq: string; texto: string };
 
 // Busca palabras en toda la Biblia. Todas las palabras deben estar en el versículo.
-export async function buscarTexto(consulta: string, max = 300): Promise<{ lista: Resultado[]; total: number }> {
-  const palabras = plano(consulta).split(/\s+/).filter((p) => p.length > 1);
+export async function buscarTexto(
+  consulta: string,
+  max = Infinity,
+): Promise<{ lista: Resultado[]; total: number }> {
+  const palabras = plano(consulta)
+    .split(/\s+/)
+    .filter((p) => p.length > 1);
   if (!palabras.length) return { lista: [], total: 0 };
   const todos = await Promise.all(indice.map((_, i) => cargarLibro(i)));
   const lista: Resultado[] = [];
@@ -118,7 +188,8 @@ export async function buscarTexto(consulta: string, max = 300): Promise<{ lista:
         const p = plano(texto);
         if (palabras.every((w) => p.includes(w))) {
           total++;
-          if (lista.length < max) lista.push({ libro, cap: k + (indice[libro].pr ? 0 : 1), ver, etq, texto });
+          if (lista.length < max)
+            lista.push({ libro, cap: k + (indice[libro].pr ? 0 : 1), ver: idVerso(etq), etq, texto });
         }
       }
     });

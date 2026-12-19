@@ -144,7 +144,6 @@ a.row:active, .row a:active { background: var(--line2); }
 .portada { margin-top: clamp(14px, 4vw, 24px); border-radius: 23px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 8px 30px rgba(46, 27, 77, 0.1); }
 .escena { display: block; width: 100%; height: clamp(170px, 52vw, 260px); object-fit: cover; object-position: 60% 50%; }
 .portada-cuerpo { padding: 20px clamp(16px, 5vw, 26px) clamp(18px, 5vw, 26px); text-align: center; }
-.portada .kk { font: 650 12px/1.3 var(--fu); letter-spacing: 0.18em; text-transform: uppercase; color: var(--app); margin: 0 0 8px; }
 .portada h1 { margin: 0; font: 800 min(2.5rem, 10vw)/1.05 var(--fu); letter-spacing: -0.05em; }
 .portada .sub { margin: 8px 0 0; font: 550 14.5px/1.4 var(--fu); color: var(--soft); }
 .hoy { display: block; margin: 20px 0 0; padding: 16px 18px 14px; border-radius: 16px; background: var(--tint); text-align: left; }
