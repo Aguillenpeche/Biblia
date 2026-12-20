@@ -238,6 +238,11 @@ body:has(.reproductor) {
   height: auto;
   aspect-ratio: 2098/749;
 }
+.escena + .escena {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
 .rotulo {
   position: absolute;
   inset: 0 auto 0 5.3%;
