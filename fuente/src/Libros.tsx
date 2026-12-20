@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { cargarLibro, nombreCap, primerCap, type Libro } from './datos';
 import { Creditos, Ico, Fila } from './comun';
 import { type Pasaje, type Ultimo, type Ajustes, type Marca } from './archivo';
-import { Escena, useVersiculoDelDia } from './portada';
+import { Accesos } from './Explorar';
+import { Escena, usePortada } from './portada';
 import { link, referencia } from './rutas';
 
 // Preparar solo el destino que ofrece la pantalla, sin esperar para mostrarla.
@@ -33,23 +34,13 @@ export function Libros({
     return g;
   }, [libros, aj.testamento]);
   const u = ultimo && libros[ultimo.b] ? ultimo : null;
-  const hoy = useVersiculoDelDia();
+  const { hoy, dibujo } = usePortada(aj.portada);
   const empezar = u ?? { b: 0, c: 1 };
   usePrepararLibro(empezar.b);
   return (
     <>
       <section className="portada">
-        <div className="paisaje">
-          <Escena />
-          <div className="rotulo">
-            <h1>
-              Sagrada
-              <br />
-              Biblia
-            </h1>
-            <p>73 libros</p>
-          </div>
-        </div>
+        <Escena dibujo={dibujo} />
         <div className="portada-cuerpo">
           {hoy && (
             <a className="hoy" href={link({ b: hoy.b, c: hoy.c, ver: String(hoy.v) })}>
@@ -68,6 +59,7 @@ export function Libros({
           </a>
         </div>
       </section>
+      <Accesos />
       <div className="seg testamento">
         <button
           aria-pressed={aj.testamento === 'AT'}

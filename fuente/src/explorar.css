@@ -1,0 +1,77 @@
+a.paisaje { display: block; transition: filter .16s ease; }
+a.paisaje:active { filter: brightness(.96); }
+a.paisaje:focus-visible { outline-offset: -4px; }
+.opciones a + button { border-top: 1px solid var(--line); }
+.accesos { gap: 12px; margin-top: 16px; }
+.accesos a {
+  border-radius: 17px;
+  min-height: 67px;
+  justify-content: flex-start;
+  padding: 9px clamp(10px, 3.4vw, 18px);
+  gap: 11px;
+  color: var(--ink);
+  text-align: left;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  font: 760 clamp(14px, 3.8vw, 16px)/1.23 var(--fu);
+  letter-spacing: -.025em;
+}
+.accesos .ico { padding: 7px; color: var(--app); background: var(--tint); width: 36px; height: 36px; border-radius: 12px; }
+html:not(.noche) .accesos a:first-child .ico { color: #983d56; background: #faeaf0; }
+.temas .row { min-height: 59px; padding-block: 11px; }
+.temas .row .t, .preferencias .row .t, .enlaces-lectura .row .t { font-size: 16px; }
+.preferencias label { cursor: pointer; }
+.preferencias input { cursor: pointer; flex: none; margin: 0; width: 22px; height: 22px; accent-color: var(--app); }
+.preferencias input[role=switch] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 46px; height: 28px;
+  padding: 3px; border-radius: 18px; border: 0;
+  background: #818998;
+  transition: background .2s ease;
+}
+.preferencias input[role=switch]:checked { background: #684493; }
+html.noche .preferencias input[role=switch]:checked { background: #8862bf; }
+.preferencias input[role=switch]::after {
+  content: '';
+  display: block;
+  width: 22px; height: 22px;
+  border-radius: 100%;
+  background: white;
+  box-shadow: 0 1px 3px #0002;
+  transition: transform .18s ease;
+}
+.preferencias input[role=switch]:checked::after { transform: translateX(18px); }
+.fiestas .row { min-height: 52px; }
+.pie-ajustes { color: var(--soft); font: 530 14px/1.48 var(--fu); margin: 14px 5px; }
+.buscar-relato {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px; margin: 12px 0 18px;
+  border-radius: 15px; background: var(--line2); color: var(--soft);
+}
+.buscar-relato:focus-within { outline: 2px solid var(--app); }
+.buscar-relato input { width: 100%; min-width: 0; min-height: 48px; color: var(--ink); background: transparent; padding: 0; border: none; outline: none; }
+.buscar-relato input::placeholder { color: var(--soft); }
+.consulta h1 { font-size: clamp(24px, 6vw, 31px); text-wrap: balance; }
+.lector .evangelistas {
+  position: sticky; top: var(--bar); z-index: 4; isolation: isolate;
+  margin: 9px 0 14px; padding: 4px; gap: 3px;
+  background: var(--paper); border-radius: 15px;
+  box-shadow: 0 -7px 0 0 var(--paper), 0 6px 0 0 var(--paper);
+}
+.evangelistas::before { content: ''; position: absolute; inset: 0; background: var(--line2); border-radius: inherit; z-index: -1; }
+.evangelistas a {
+  display: grid; flex: 1; place-items: center; min-height: 44px;
+  font: 730 clamp(13px,3.8vw,16px)/1.2 var(--fu); color: var(--soft); border-radius: 11px;
+}
+.evangelistas [aria-current] { color: var(--app); background: var(--card); box-shadow: 0 2px 6px #0001; }
+.inmersiva .evangelistas { display: none; }
+.enlaces-lectura { margin-top: 25px; }
+.enlaces-lectura .ico, .ver-paralelos { color: var(--app); }
+.ver-paralelos { margin-top: 8px; }
+@media (max-width: 355px) {
+  .accesos { gap: 9px; }
+  .accesos a { padding-inline: 8px; gap: 7px; font-size: 13.6px; }
+  .accesos .ico { width: 31px; height: 31px; padding: 5px; }
+}
+@media (min-width: 570px) { .accesos br { display: none; } }

@@ -13,6 +13,9 @@ import '@fontsource-variable/manrope';
 import './estilos.css';
 import './copias.css';
 import './movil.css';
+import './explorar.css';
+import { AjustesPortada, JesusMeHabla, Paralelos } from './Explorar';
+import { portadaInicial, portadaValida } from './escenas';
 import { cargarIndice, type Libro } from './datos';
 import {
   inicial,
@@ -79,7 +82,10 @@ function App() {
 type Panel = 'aa' | 'opciones' | 'voz' | 'copias' | null;
 function Biblia({ libros }: { libros: Libro[] }) {
   const [ruta, navegar] = useState(leerRuta);
-  const [aj, ajustar] = useState<Ajustes>(() => ({ ...inicial, ...tomar('ajustes', {}) }));
+  const [aj, ajustar] = useState<Ajustes>(() => {
+    const datos = { ...inicial, ...tomar('ajustes', {}) };
+    return portadaValida(datos.portada) ? datos : { ...datos, portada: portadaInicial };
+  });
   const [marcas, marcar] = useState<Marca[]>(() => tomar<Marca[]>('guardados', []).filter(punto));
   const [pasajes, ponerPasajes] = useState<Pasaje[]>(() => tomar<Pasaje[]>('pasajes', []).filter(punto));
   const [ultimo, situar] = useState<Ultimo | null>(() => {
@@ -233,24 +239,18 @@ function Biblia({ libros }: { libros: Libro[] }) {
   const seleccionado = esCap && marcas.some((m) => igual(m, ruta));
   const titulo = esCap
     ? l!.a + ' ' + (ruta.c || 'Pról.')
-    : ruta.v === 'libro'
-      ? 'Capítulos'
-      : ruta.v === 'buscar'
-        ? 'Buscar'
-        : ruta.v === 'guardados'
-          ? 'Guardados'
-          : '';
-  const atras = esCap ? previa || '#/l/' + (ruta.b + 1) : ruta.v === 'libro' ? '#/' : '';
+    : ({ libro: 'Capítulos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
+        jesus: 'Jesús me habla', paralelos: 'En paralelo', libros: '' })[ruta.v];
+  const atras = esCap
+    ? ruta.consulta?.atras || previa || '#/l/' + (ruta.b + 1)
+    : ruta.v === 'jesus' && ruta.tema ? '#/jesus'
+    : ['libro', 'jesus', 'paralelos', 'ajustes'].includes(ruta.v) ? '#/' : '';
   const atrastxt = esCap
-    ? previa === '#/buscar'
-      ? 'Buscar'
-      : previa === '#/guardados'
-        ? 'Guardados'
-        : 'Capítulos'
-    : 'Libros';
+    ? ruta.consulta?.volver || (previa === '#/buscar' ? 'Buscar' : previa === '#/guardados' ? 'Guardados' : 'Capítulos')
+    : atras === '#/jesus' ? 'Temas' : 'Libros';
   const fija = panel === 'aa' || panel === 'opciones';
   const pestana = ruta.v === 'guardados' ? 2 : ruta.v === 'buscar' ? 1 : 0;
-  const clave = esCap ? [ruta.b, ruta.c, ruta.ver, ruta.hasta, ruta.continuar].join('-') : ruta.v;
+  const clave = ruta.v === 'jesus' ? ruta.tema?.id || 'jesus' : esCap && ruta.consulta ? location.hash : esCap ? [ruta.b, ruta.c, ruta.ver, ruta.hasta, ruta.continuar].join('-') : ruta.v;
   const actualizar = () => {
     cerrar();
     avisos.abrir();
@@ -326,6 +326,11 @@ function Biblia({ libros }: { libros: Libro[] }) {
       )}
       {panel === 'opciones' && (
         <div className="panel opciones">
+          <a className="indice-link" href="#/ajustes" onClick={cerrar}>
+            <Ico n="ajustes" />
+            Ajustes
+            <Ico n="der" />
+          </a>
           <button className="indice-link" onClick={() => abrir('copias')}>
             <Ico n="copia" />
             Copias de seguridad
@@ -352,6 +357,9 @@ function Biblia({ libros }: { libros: Libro[] }) {
       {(avisos.visible || (avisos.pendiente && ruta.v === 'libros' && !panel && voz.estado === 'parada')) &&
         avisos.ventana}
       <main key={clave}>
+        {ruta.v === 'jesus' && <JesusMeHabla tema={ruta.tema} />}
+        {ruta.v === 'paralelos' && <Paralelos />}
+        {ruta.v === 'ajustes' && <AjustesPortada opciones={aj.portada} cambiar={(portada) => cambiar({ portada })} />}
         {ruta.v === 'libros' && <Libros libros={libros} aj={aj} cambiar={cambiar} ultimo={ultimo} />}
         {ruta.v === 'libro' && (
           <LibroVista l={l!} b={ruta.b} marcas={[...marcas, ...pasajes]} ultimo={ultimo} />

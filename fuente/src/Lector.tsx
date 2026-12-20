@@ -14,6 +14,7 @@ import { type Pasaje, type Ultimo, igual } from './archivo';
 import { link, type Destino } from './rutas';
 import { Creditos, Ico } from './comun';
 import { Editor, type Verso, type Edicion } from './Pasaje';
+import { comparar, evangelistas, referenciaBreve } from './itinerarios';
 import type { crearLector, EstadoVoz } from './voz';
 
 type Props = {
@@ -56,6 +57,21 @@ function preparar(cap: Capitulo) {
   });
   return { partes, versos, locucion: locucion.filter((t) => t.texto.trim()) };
 }
+// Seleccionar los tramos del pasaje en su orden original, incluidas las continuaciones
+// de un versículo que ocupan más de un párrafo.
+function prepararLectura(cap: Capitulo, consulta: Destino['consulta']) {
+  const todo = preparar(cap);
+  if (!consulta) return todo;
+  const [, , primero, ultimo] = consulta.cita;
+  const versos = todo.versos.filter(({ id }) => Number(id) >= primero && Number(id) <= ultimo);
+  const dentro = new Set(versos.map(({ id }) => id));
+  const partes = todo.partes.map((parte) => ({
+    ...parte, segmentos: parte.segmentos.filter(({ v }) => dentro.has(v)),
+  })).filter((parte) => parte.segmentos.length > 0);
+  // El índice completo permite recuperar una nota que termine más allá de la cita.
+  return { versos: todo.versos, partes, locucion: todo.locucion.filter(({ id }) => dentro.has(id)) };
+}
+
 const encontrar = (v: string) => document.getElementById('v-' + v);
 function textoVisible() {
   return window.getSelection()?.isCollapsed !== false;
@@ -73,7 +89,7 @@ export function Lector({
   siguiente,
   seguir,
 }: Props) {
-  const { b, c, ver, hasta, continuar } = destino;
+  const { b, c, ver, hasta, continuar, consulta } = destino;
   const libros = listaLibros(),
     l = libros[b];
   const [cap, poner] = useState(() => capituloDisponible(b, c)),
@@ -96,7 +112,7 @@ export function Lector({
   const anterior = useRef(ultimo),
     pos = useRef(posicion);
   pos.current = posicion;
-  const { versos, partes, locucion } = useMemo(() => preparar(cap || []), [cap]);
+  const { versos, partes, locucion } = useMemo(() => prepararLectura(cap || [], consulta), [cap, consulta]);
   const ant = c > primerCap(l) ? { b, c: c - 1 } : b > 0 ? { b: b - 1, c: libros[b - 1].c } : null;
   const sig =
     c < l.c ? { b, c: c + 1 } : b < libros.length - 1 ? { b: b + 1, c: primerCap(libros[b + 1]) } : null;
@@ -114,7 +130,7 @@ export function Lector({
     if (!id || !textoVisible()) return;
     const exacto = pasajes.find((p) => p.de === id && p.hasta === id) || pasajes.find((p) => p.de === id);
     elegir(
-      valido && id === ver && hasta
+      !consulta && valido && id === ver && hasta
         ? { primero: id, ultimo: hasta }
         : { primero: id, ultimo: exacto?.hasta || id },
     );
@@ -144,7 +160,7 @@ export function Lector({
   }, [b, c, intento, cap]);
   useLayoutEffect(() => {
     siguiente.current = () => {
-      if (sig) {
+      if (sig && !consulta) {
         seguir.current = link(sig);
         location.hash = seguir.current;
       }
@@ -152,9 +168,9 @@ export function Lector({
     return () => {
       siguiente.current = () => {};
     };
-  }, [b, c]);
+  }, [b, c, consulta]);
   useLayoutEffect(() => {
-    if (!cap) return;
+    if (!cap || consulta) return;
     const id = valido ? ver : recordar?.v;
     const elemento = id && encontrar(id);
     const arriba = () => document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 12;
@@ -231,7 +247,7 @@ export function Lector({
       removeEventListener('pagehide', fin);
       document.removeEventListener('visibilitychange', fin);
     };
-  }, [cap, ver, hasta, continuar]);
+  }, [cap, ver, hasta, continuar, consulta]);
   useEffect(() => {
     if (!enfocado) return;
     const t = setTimeout(() => foco(false), 6000);
@@ -239,7 +255,7 @@ export function Lector({
   }, [enfocado]);
   useLayoutEffect(() => {
     if (!lee) return;
-    pos.current({ b, c, v: lee });
+    if (!consulta) pos.current({ b, c, v: lee });
     const n = encontrar(lee);
     if (!n) return;
     const r = n.getBoundingClientRect();
@@ -248,7 +264,7 @@ export function Lector({
         block: 'center',
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       });
-  }, [lee]);
+  }, [lee, consulta]);
   const resaltados = new Map<string, Pasaje>();
   for (const p of [...pasajes].reverse()) {
     const i = ids.indexOf(p.de),
@@ -260,12 +276,30 @@ export function Lector({
     : [];
   const destacados = valido ? ids.slice(desde, fin + 1) : recordar?.v ? [recordar.v] : [];
   const destinoV = valido ? ver : recordar?.v;
+  const paralelo = consulta && !consulta.relato ? comparar(l.a, c, Number(ver)) : undefined;
   return (
     <article className="lector">
-      <div className="ph">
+      {consulta ? (
+        <>
+          <div className="ph consulta">
+            <div className="kk">{referenciaBreve(consulta.cita)}</div>
+            <h1>{consulta.titulo}</h1>
+          </div>
+          {consulta.relato && (
+            <nav className="seg evangelistas" aria-label="Evangelistas">
+              {consulta.relato.citas.map(([sigla]) => (
+                <a key={sigla} aria-current={sigla === l.a ? 'page' : undefined}
+                  href={'#/paralelos/' + consulta.relato!.id + '/' + sigla}>
+                  {evangelistas[sigla]}
+                </a>
+              ))}
+            </nav>
+          )}
+        </>
+      ) : <div className="ph">
         <div className="kk">{l.n}</div>
         <h1>{c === 0 ? 'Prólogo' : l.a === 'Sal' ? 'Salmo ' + c : 'Capítulo ' + c}</h1>
-      </div>
+      </div>}
       {error && (
         <>
           <p className="intro" role="alert">
@@ -282,7 +316,7 @@ export function Lector({
             {!activo && (
               <button className="escuchar" onClick={() => escuchar(destinoV)}>
                 <Ico n="play" />
-                {destinoV ? 'Escuchar desde el ' + destinoV : 'Escuchar el capítulo'}
+                {consulta ? 'Escuchar el pasaje' : destinoV ? 'Escuchar desde el ' + destinoV : 'Escuchar el capítulo'}
               </button>
             )}
           </div>
@@ -351,7 +385,11 @@ export function Lector({
           {elegido && (
             <Editor
               punto={{ b, c }}
-              versos={versos}
+              enParalelo={!!consulta?.relato}
+              versos={consulta && valido
+                ? versos.slice(desde, Math.max(fin, ids.indexOf(elegido.ultimo)) + 1)
+                : versos}
+              inicios={consulta && valido ? fin - desde + 1 : undefined}
               pasajes={pasajes}
               seleccion={elegido}
               cerrar={() => elegir(null)}
@@ -361,7 +399,16 @@ export function Lector({
           )}
         </>
       )}
-      <nav className="pn" aria-label="Capítulos">
+      {consulta ? (
+        <div className="list enlaces-lectura">
+          {paralelo && <a className="row" href={'#/paralelos/' + paralelo.id + '/' + l.a}>
+            <Ico n="paralelo" /><span className="t">Evangelios en paralelo</span><span className="ch" />
+          </a>}
+          <a className="row" href={link(destino)}>
+            <Ico n="libro" /><span className="t">Leer el capítulo completo</span><span className="ch" />
+          </a>
+        </div>
+      ) : <nav className="pn" aria-label="Capítulos">
         {ant ? (
           <a href={link(ant)}>
             <Ico n="izq" />
@@ -378,7 +425,7 @@ export function Lector({
         ) : (
           <span />
         )}
-      </nav>
+      </nav>}
       <Creditos />
       {pantalla && (
         <button className="salir-lectura circulo" onClick={ampliar} aria-label="Salir de pantalla completa">

@@ -1,4 +1,5 @@
 import { copiasPersonales, escribirConjunto } from './personales.js';
+import { portadaInicial, portadaValida, type Portada } from './escenas';
 import { diaLocal } from './historial.js';
 import { listaLibros, primerCap } from './datos';
 export const now = () => diaLocal(Date.now());
@@ -16,6 +17,7 @@ export const formatDate = (d: string, year: boolean) =>
   });
 export type Fondo = 'auto' | 'blanco' | 'claro' | 'noche';
 export type Ajustes = {
+  portada: Portada;
   fondo: Fondo;
   letra: number;
   escala?: number;
@@ -27,6 +29,7 @@ export type Ajustes = {
   testamento: 'AT' | 'NT';
 };
 export const inicial: Ajustes = {
+  portada: portadaInicial,
   fondo: 'auto',
   letra: 1,
   amplio: false,
@@ -70,6 +73,8 @@ export function validar(d: Archivo): Archivo {
       [0.8, 0.85, 1, 1.15, 1.2].includes(a.velocidad) &&
       ['AT', 'NT'].includes(a.testamento),
   );
+  const portada = a.portada ?? portadaInicial;
+  comprobar(portadaValida(portada));
   const ver = (s: string) => typeof s === 'string' && patron.test(s);
   comprobar(
     u === null ||
@@ -84,7 +89,7 @@ export function validar(d: Archivo): Archivo {
   };
   const { fondo, letra, escala: size, amplio, linea, justificado, voz, velocidad, testamento } = a;
   return {
-    ajustes: { fondo, letra, escala: size, amplio, linea, justificado, voz, velocidad, testamento },
+    ajustes: { portada: { porHora: portada.porHora, especiales: portada.especiales, ocultas: portada.ocultas }, fondo, letra, escala: size, amplio, linea, justificado, voz, velocidad, testamento },
     guardados: guardados.map(marca),
     pasajes: pasajes.map((p) => {
       const { de, hasta, nota, color, favorito } = p;

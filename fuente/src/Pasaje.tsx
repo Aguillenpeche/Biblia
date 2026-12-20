@@ -2,20 +2,23 @@ import { useState, useRef } from 'react';
 import { Ventana, Ico } from './comun';
 import { colores, type Pasaje, type Punto } from './archivo';
 import { referencia, link } from './rutas';
+import { comparar } from './itinerarios';
 import { listaLibros } from './datos';
 
 export type Verso = { id: string; texto: string; etiqueta: string };
 export type Edicion = { primero: string; ultimo: string };
 type Props = {
   punto: Punto;
+  enParalelo: boolean;
   versos: Verso[];
+  inicios?: number;
   seleccion: Edicion;
   pasajes: Pasaje[];
   cerrar: () => void;
   escuchar: (id: string) => void;
   guardar: (p: Pasaje) => boolean;
 };
-export function Editor({ punto, versos, seleccion, pasajes, cerrar, escuchar, guardar }: Props) {
+export function Editor({ punto, enParalelo, versos, inicios, seleccion, pasajes, cerrar, escuchar, guardar }: Props) {
   const { b, c } = punto;
   const [de, desde] = useState(seleccion.primero),
     [hasta, final] = useState(seleccion.ultimo);
@@ -39,6 +42,8 @@ export function Editor({ punto, versos, seleccion, pasajes, cerrar, escuchar, gu
   const [verNota, abrir] = useState(!!nota);
   const ref = referencia(listaLibros()[b], c, de, hasta);
   const p = actual(de, hasta);
+  const sigla = listaLibros()[b].a;
+  const paralelo = !enParalelo && comparar(sigla, c, Number(de));
   const editada = nota !== p.nota;
   const [compartiendo, esperar] = useState(false);
   const notaRef = useRef<HTMLTextAreaElement>(null);
@@ -119,7 +124,7 @@ export function Editor({ punto, versos, seleccion, pasajes, cerrar, escuchar, gu
                   cambiar(x, versos.findIndex((v) => v.id === x) > z ? x : hasta);
                 }}
               >
-                {versos.map((v) => (
+                {versos.slice(0, inicios).map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.etiqueta}
                   </option>
@@ -172,6 +177,11 @@ export function Editor({ punto, versos, seleccion, pasajes, cerrar, escuchar, gu
               Compartir
             </button>
           </div>
+          {paralelo && !editada && (
+            <a className="indice-link ver-paralelos" href={'#/paralelos/' + paralelo.id + '/' + sigla}>
+              <Ico n="paralelo" />Evangelios en paralelo<Ico n="der" />
+            </a>
+          )}
           {texto && (
             <textarea
               readOnly
