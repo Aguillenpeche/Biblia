@@ -42,6 +42,44 @@ import { Copias } from './Copias.jsx';
 import { PanelAa, OpcionesVoz } from './Ajustes';
 import { useVersion } from './version';
 import { leerRuta } from './rutas';
+
+const raiz = document.getElementById('root')!;
+
+function retirarInicio() {
+  raiz.inert = false;
+  document.getElementById('marca-inicial')?.remove();
+}
+
+// Contar desde el primer fotograma, incluyendo el tiempo que ya ha tardado el índice.
+function presentarBiblia() {
+  const marca = document.getElementById('marca-inicial');
+  if (!marca || document.hidden) return retirarInicio();
+  const comienzo = performance.getEntriesByName('biblia-inicio')[0]?.startTime ?? performance.now();
+  const espera = Math.max(0, 800 - (performance.now() - comienzo));
+  let reloj = window.setTimeout(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return terminar();
+    raiz.inert = false;
+    marca.addEventListener('transitionend', terminar);
+    marca.classList.add('salida');
+    reloj = window.setTimeout(terminar, 320);
+  }, espera);
+  function limpiar() {
+    clearTimeout(reloj);
+    marca?.removeEventListener('transitionend', terminar);
+    marca?.removeEventListener('click', terminar);
+    window.removeEventListener('keydown', terminar, true);
+    document.removeEventListener('visibilitychange', terminar);
+  }
+  function terminar() {
+    limpiar();
+    retirarInicio();
+  }
+  marca.addEventListener('click', terminar);
+  window.addEventListener('keydown', terminar, true);
+  document.addEventListener('visibilitychange', terminar);
+  return limpiar;
+}
+
 function App() {
   const [libros, poner] = useState<Libro[]>([]),
     [error, fallo] = useState(false),
@@ -60,6 +98,10 @@ function App() {
       vivo = false;
     };
   }, [intento]);
+  useLayoutEffect(() => {
+    if (error) return retirarInicio();
+    if (libros.length) return presentarBiblia();
+  }, [libros, error]);
   if (!libros.length)
     return (
       <div className="cargando">
@@ -432,6 +474,9 @@ function Biblia({ libros }: { libros: Libro[] }) {
 }
 class Protector extends Component<{ children: ReactNode }, { error: string }> {
   state = { error: '' };
+  componentDidCatch() {
+    retirarInicio();
+  }
   static getDerivedStateFromError(e: unknown) {
     return { error: e instanceof Error ? e.message : String(e) };
   }
@@ -450,7 +495,7 @@ class Protector extends Component<{ children: ReactNode }, { error: string }> {
   }
 }
 
-createRoot(document.getElementById('root')!).render(
+createRoot(raiz).render(
   <StrictMode>
     <Protector>
       <App />
