@@ -25,12 +25,10 @@
     <style>
       #marca-inicial { position: fixed; inset: 0; z-index: 10000; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; }
       #marca-inicial .centro { height: clamp(85%, var(--alto-inicial, 100%), 115%); display: grid; place-content: center; justify-items: center; gap: 18px; }
-      /* Primero se desvanece la marca en su sitio. La cabecera aparece una vez retirada la pantalla. */
+      /* Tras el símbolo central se revela la interfaz con la cabecera completa. */
       @keyframes apagar-marca { to { opacity: 0; } }
       #marca-inicial.salida .centro { animation: apagar-marca 150ms ease-out both; }
-      #marca-inicial.salida { opacity: 0; transition: opacity 235ms ease-in-out 50ms; pointer-events: none; }
-      #marca-inicial + #root .bar .marca, #marca-inicial + #root .rotulo { opacity: 0; pointer-events: none; }
-      #root .bar .marca, #root .rotulo { transition: opacity 190ms ease-out; }
+      #marca-inicial.salida { opacity: 0; transition: opacity 135ms ease-in-out 150ms; pointer-events: none; }
       html.noche #marca-inicial { background: #0e151f; }
       html.claro #marca-inicial { background: #faf6ef; }
       #marca-inicial svg { width: min(34vmin, 170px); height: auto; color: #5b3a87; }
@@ -43,7 +41,7 @@
       html.noche #ayuda-inicio { color: #ece5d9; }
       #ayuda-inicio button { min-height: 46px; padding: 8px 22px; background: #5b3a87; border: 0; border-radius: 12px; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
     </style>
-    <script type="module" crossorigin src="./assets/index-Bz_iHrOn.js"></script>
+    <script type="module" crossorigin src="./assets/index-D7Zhr3oN.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-DG6ng-Y9.css">
   </head>
   <body>
