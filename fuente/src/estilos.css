@@ -61,8 +61,11 @@ button { cursor: pointer; }
 main { max-width: 40rem; margin: 0 auto; padding: 0 var(--edge) 1rem; }
 .cargando { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--paper); padding: 0 24px; text-align: center; }
 .cargando .simbolo { color: var(--app); width: min(34vmin, 170px); height: auto; }
-.marca-grande { font: 800 min(9vmin, 44px)/1 var(--fu); letter-spacing: -0.05em; }
-.marca-grande b { color: var(--app); font-weight: inherit; }
+.marca-grande, .marca {
+  font: 800 var(--tam-marca, min(9vmin, 44px)) / 1.12 var(--fu);
+  letter-spacing: -0.05em; white-space: nowrap;
+}
+.marca-grande b, .marca b { color: var(--app); font-weight: inherit; }
 .cargando p { color: var(--soft); font-weight: 600; max-width: 22rem; }
 
 /* ---------- barra superior ---------- */
@@ -78,9 +81,8 @@ main { max-width: 40rem; margin: 0 auto; padding: 0 var(--edge) 1rem; }
 /* Logotipo de la portada: símbolo y «Sagrada» en tinta, «Biblia» en morado, como «Misal Romano». */
 .marca {
   grid-column: 1 / 3; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 8px;
-  font: 800 clamp(19px, 5.5vw, 25px) / 1.12 var(--fu); letter-spacing: -0.05em; white-space: nowrap; color: var(--ink);
+  --tam-marca: clamp(19px, 5.5vw, 25px); color: var(--ink);
 }
-.marca b { font-weight: inherit; color: var(--app); }
 .marca .simbolo { color: var(--app); flex: none; }
 @media (max-width: 374px) { .marca { gap: 6px; margin-left: 4px; } .marca .simbolo { width: 30px; } }
 .acciones { justify-self: end; display: flex; align-items: center; gap: 2px; }

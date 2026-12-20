@@ -61,7 +61,7 @@ function presentarBiblia() {
     raiz.inert = false;
     marca.addEventListener('transitionend', terminar);
     marca.classList.add('salida');
-    reloj = window.setTimeout(terminar, 320);
+    reloj = window.setTimeout(terminar, 390);
   }, espera);
   function limpiar() {
     clearTimeout(reloj);
