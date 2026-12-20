@@ -8,7 +8,9 @@ export type Capitulo = Bloque[];
 
 const base = import.meta.env.BASE_URL + 'libros/';
 let indice: Libro[] = [];
-const libros = new Map<number, Promise<Capitulo[]>>();
+// Mientras se lee un libro, los accesos comparten la misma petición. Una vez
+// listo se conserva el texto, para poder usarlo en el primer render del lector.
+const libros = new Map<number, Promise<Capitulo[]> | Capitulo[]>();
 
 export async function cargarIndice(): Promise<Libro[]> {
   if (!indice.length) {
@@ -23,24 +25,31 @@ export async function cargarIndice(): Promise<Libro[]> {
 export const listaLibros = () => indice;
 
 export function cargarLibro(i: number): Promise<Capitulo[]> {
-  let p = libros.get(i);
-  if (!p) {
-    p = fetch(`${base}${String(i + 1).padStart(2, '0')}.json`).then((r) => {
-      if (!r.ok) throw new Error('Sin conexión');
-      return r.json();
-    });
-    p.catch(() => libros.delete(i));
-    libros.set(i, p);
-  }
+  const libro = libros.get(i);
+  if (libro) return Promise.resolve(libro);
+  const p = fetch(`${base}${String(i + 1).padStart(2, '0')}.json`).then((r): Promise<Capitulo[]> => {
+    if (!r.ok) throw new Error('Sin conexión');
+    return r.json();
+  });
+  libros.set(i, p);
+  p.then(
+    (caps) => libros.set(i, caps),
+    () => libros.delete(i), // Si la precarga falla, abrir el capítulo vuelve a intentarlo.
+  );
   return p;
+}
+
+export const primerCap = (l: Libro) => (l.pr ? 0 : 1);
+export function capituloDisponible(i: number, n: number): Capitulo | null {
+  const libro = libros.get(i);
+  return Array.isArray(libro) ? libro[n - primerCap(indice[i])] ?? [] : null;
 }
 
 // Capítulo n del libro i (Eclesiástico tiene prólogo: n = 0).
 export async function capitulo(i: number, n: number): Promise<Capitulo> {
   const caps = await cargarLibro(i);
-  return caps[n - (indice[i].pr ? 0 : 1)] || [];
+  return caps[n - primerCap(indice[i])] ?? [];
 }
-export const primerCap = (l: Libro) => (l.pr ? 0 : 1);
 export const nombreCap = (l: Libro, n: number) =>
   n === 0 ? `${l.n} · Prólogo` : l.a === 'Sal' ? `Salmo ${n}` : `${l.n} ${n}`;
 

@@ -1,9 +1,17 @@
-import { useMemo, useState } from 'react';
-import { nombreCap, primerCap, type Libro } from './datos';
+import { useEffect, useMemo, useState } from 'react';
+import { cargarLibro, nombreCap, primerCap, type Libro } from './datos';
 import { Creditos, Ico, Fila } from './comun';
 import { type Pasaje, type Ultimo, type Ajustes, type Marca } from './archivo';
 import { Escena, useVersiculoDelDia } from './portada';
 import { link, referencia } from './rutas';
+
+// Preparar solo el destino que ofrece la pantalla, sin esperar para mostrarla.
+function usePrepararLibro(b: number) {
+  useEffect(() => {
+    void cargarLibro(b);
+  }, [b]);
+}
+
 export function Libros({
   libros,
   aj,
@@ -27,6 +35,7 @@ export function Libros({
   const u = ultimo && libros[ultimo.b] ? ultimo : null;
   const hoy = useVersiculoDelDia();
   const empezar = u ?? { b: 0, c: 1 };
+  usePrepararLibro(empezar.b);
   return (
     <>
       <section className="portada">
@@ -109,6 +118,7 @@ export function LibroVista({
   ultimo: Ultimo | null;
 }) {
   const caps = Array.from({ length: l.c + (l.pr ? 1 : 0) }, (_, i) => i + primerCap(l));
+  usePrepararLibro(b);
   return (
     <>
       <div className="ph">

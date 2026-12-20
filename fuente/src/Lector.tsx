@@ -1,6 +1,7 @@
 import { useState, useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import {
   capitulo,
+  capituloDisponible,
   idVerso,
   etiqueta,
   listaLibros,
@@ -75,7 +76,7 @@ export function Lector({
   const { b, c, ver, hasta, continuar } = destino;
   const libros = listaLibros(),
     l = libros[b];
-  const [cap, poner] = useState<Capitulo | null>(null),
+  const [cap, poner] = useState(() => capituloDisponible(b, c)),
     [error, fallo] = useState(false),
     [intento, intentar] = useState(0);
   const [elegido, elegir] = useState<Edicion | null>(null);
@@ -127,6 +128,7 @@ export function Lector({
       );
   }
   useEffect(() => {
+    if (cap !== null) return;
     let vive = true;
     fallo(false);
     capitulo(b, c)
@@ -139,7 +141,7 @@ export function Lector({
     return () => {
       vive = false;
     };
-  }, [b, c, intento]);
+  }, [b, c, intento, cap]);
   useLayoutEffect(() => {
     siguiente.current = () => {
       if (sig) {
