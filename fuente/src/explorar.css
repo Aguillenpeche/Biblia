@@ -53,18 +53,34 @@ html.noche .preferencias input[role=switch]:checked { background: #8862bf; }
 .buscar-relato input { width: 100%; min-width: 0; min-height: 48px; color: var(--ink); background: transparent; padding: 0; border: none; outline: none; }
 .buscar-relato input::placeholder { color: var(--soft); }
 .consulta h1 { font-size: clamp(24px, 6vw, 31px); text-wrap: balance; }
+/* El selector conserva su sitio al leer y deja ver el fondo de la página. */
 .lector .evangelistas {
   position: sticky; top: var(--bar); z-index: 4; isolation: isolate;
-  margin: 9px 0 14px; padding: 4px; gap: 3px;
-  background: var(--paper); border-radius: 15px;
-  box-shadow: 0 -7px 0 0 var(--paper), 0 6px 0 0 var(--paper);
+  margin: 9px 0 14px; padding: 0; gap: 0;
+  background: transparent; border-radius: 0; box-shadow: none;
+  clip-path: inset(-1px calc(0px - var(--edge)) -20px);
 }
-.evangelistas::before { content: ''; position: absolute; inset: 0; background: var(--line2); border-radius: inherit; z-index: -1; }
+/* Al llegar a la cabecera se prolonga la propia superficie de lectura.
+   El recorte impide que se vean letras debajo de los nombres al desplazar. */
+.evangelistas::after {
+  content: ''; pointer-events: none; position: fixed; z-index: -1;
+  inset: 0 0 auto; height: calc(var(--bar) + 68px);
+  -webkit-mask-image: linear-gradient(black calc(100% - 14px),transparent);
+  mask-image: linear-gradient(black calc(100% - 14px),transparent);
+  background: var(--luz, linear-gradient(transparent,transparent)), linear-gradient(var(--paper),var(--paper));
+}
 .evangelistas a {
-  display: grid; flex: 1; place-items: center; min-height: 44px;
-  font: 730 clamp(13px,3.8vw,16px)/1.2 var(--fu); color: var(--soft); border-radius: 11px;
+  position: relative; flex: 1; min-width: 0; min-height: 50px;
+  display: grid; place-items: center; padding-bottom: 4px;
+  font: 660 clamp(13px,3.8vw,16px)/1.2 var(--fu); color: var(--soft);
 }
-.evangelistas [aria-current] { color: var(--app); background: var(--card); box-shadow: 0 2px 6px #0001; }
+.evangelistas a[aria-current] { color: var(--app); font-weight: 790; }
+.evangelistas a[aria-current]::after {
+  content: ''; position: absolute; bottom: 4px; inset-inline: 25%;
+  height: 2px; border-radius: 2px; background: currentColor;
+}
+.evangelistas a:focus-visible { outline-offset: -2px; }
+.evangelistas a:active { color: var(--app); }
 .inmersiva .evangelistas { display: none; }
 .enlaces-lectura { margin-top: 25px; }
 .enlaces-lectura .ico, .ver-paralelos { color: var(--app); }
