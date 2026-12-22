@@ -196,7 +196,23 @@ html.noche .caps a.ultimo { color: #1a1225; }
 .texto h2 { font: 750 calc(0.82rem * var(--fs)) / 1.4 var(--fu); letter-spacing: 0.07em; text-transform: uppercase; color: var(--soft); text-align: center; margin: 1.8em 0 0.6em; text-wrap: balance; }
 .texto h3 { font: 760 calc(1.12rem * var(--fs)) / 1.3 var(--fu); color: var(--app); margin: 1.5em 0 0.5em; text-wrap: balance; }
 .texto .pr { margin: 0 0 0.62em; hyphens: manual; }
-html.justificado .texto .pr { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+/* La alineación se aplica a los pasajes, incluidas las citas fuera del lector. */
+.texto :is(.pr, .ln), .resultados .t, .hoy q, .lectura-portada p, .verso-hoy > span, blockquote, .extracto {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+html.justificado :is(.texto .pr, .texto .ln, .resultados .t, .hoy q, .lectura-portada p, .verso-hoy > span, blockquote, .extracto) {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+html.justificado .texto p.ln { padding-left: 0; text-indent: 0; }
+html.justificado .texto .ln + .ln { margin-top: .35em; }
+.texto .inicio-versiculo { display: inline-block; max-width: 100%; text-indent: 0; text-align: start; vertical-align: baseline; }
+.texto .inicio-versiculo .v, .resultados .t > b { white-space: nowrap; -webkit-hyphens: none; hyphens: none; }
 .texto .ln { margin: 0; padding-left: 1.4em; text-indent: -1.4em; }
 .texto .ln.sg { padding-left: 2.6em; }
 .texto .ln + .pr, .texto .pr + .ln { margin-top: 0.62em; }

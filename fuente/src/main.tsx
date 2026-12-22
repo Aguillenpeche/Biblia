@@ -235,6 +235,21 @@ function Biblia({ libros }: { libros: Libro[] }) {
     return false;
   }
   function cambiar(d: Partial<Ajustes>) {
+    // Si cambia el número de líneas, mantener en su sitio el versículo que se estaba leyendo.
+    if (esCap && (d.justificado !== undefined || d.escala !== undefined || d.linea !== undefined)) {
+      const borde = document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 0;
+      const ancla = Array.from(document.querySelectorAll('.texto .v')).find(n => {
+        const y = n.getBoundingClientRect().top;
+        return y >= borde && y < innerHeight;
+      });
+      if (ancla && scrollY > 0) {
+        const marca = ancla.id, y = ancla.getBoundingClientRect().top, vista = ancla.closest('main');
+        requestAnimationFrame(() => {
+          const actual = document.getElementById(marca);
+          if (actual && vista?.contains(actual)) window.scrollBy(0, actual.getBoundingClientRect().top - y);
+        });
+      }
+    }
     const s = { ...aj, ...d };
     ajustar(s);
     if (escribir('ajustes', s)) servicio.automatica();
@@ -409,6 +424,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
         {esCap && (
           <Lector
             destino={ruta}
+            justificado={aj.justificado}
             motor={motor}
             voz={voz}
             pasajes={pasajes.filter((p) => igual(ruta, p))}

@@ -1,3 +1,4 @@
+import { parrafosDeLectura } from './parrafos';
 import { useState, useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import {
   capitulo,
@@ -19,6 +20,7 @@ import type { crearLector, EstadoVoz } from './voz';
 
 type Props = {
   destino: Destino;
+  justificado: boolean;
   motor: ReturnType<typeof crearLector>;
   voz: { estado: EstadoVoz; bloque: number };
   pasajes: Pasaje[];
@@ -78,6 +80,7 @@ function textoVisible() {
 }
 export function Lector({
   destino,
+  justificado,
   motor,
   voz,
   pasajes,
@@ -112,7 +115,8 @@ export function Lector({
   const anterior = useRef(ultimo),
     pos = useRef(posicion);
   pos.current = posicion;
-  const { versos, partes, locucion } = useMemo(() => prepararLectura(cap || [], consulta), [cap, consulta]);
+  const { versos, partes: bloques, locucion } = useMemo(() => prepararLectura(cap || [], consulta), [cap, consulta]);
+  const partes = useMemo(() => justificado ? parrafosDeLectura(bloques) : bloques, [bloques, justificado]);
   const ant = c > primerCap(l) ? { b, c: c - 1 } : b > 0 ? { b: b - 1, c: libros[b - 1].c } : null;
   const sig =
     c < l.c ? { b, c: c + 1 } : b < libros.length - 1 ? { b: b + 1, c: primerCap(libros[b + 1]) } : null;
@@ -340,6 +344,7 @@ export function Lector({
                 <p key={i} className={tipo === 'p' ? 'pr' : tipo === 'l' ? 'ln' : 'ln sg'}>
                   {segmentos.map(({ v, numero, texto }, j) => {
                     const p = resaltados.get(v);
+                    const primera = numero ? texto.match(/^\s*\S+/)?.[0] ?? '' : '';
                     const sel = seleccionado.includes(v) || (enfocado && destacados.includes(v));
                     return (
                       <span
@@ -349,6 +354,7 @@ export function Lector({
                         onClick={() => abrir(v)}
                       >
                         {numero && (
+                          <span className="inicio-versiculo">
                           <sup
                             id={'v-' + v}
                             role="button"
@@ -372,9 +378,10 @@ export function Lector({
                             }}
                           >
                             {numero}
-                          </sup>
+                          </sup>{primera}
+                          </span>
                         )}
-                        {texto}
+                        {texto.slice(primera.length)}
                       </span>
                     );
                   })}

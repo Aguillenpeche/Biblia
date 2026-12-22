@@ -33,7 +33,7 @@ export const inicial: Ajustes = {
   fondo: 'auto',
   letra: 1,
   amplio: false,
-  justificado: false,
+  justificado: true,
   voz: '',
   velocidad: 1,
   testamento: 'AT',
