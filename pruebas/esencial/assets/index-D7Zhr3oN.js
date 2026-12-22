@@ -1,4 +1,4 @@
-import "./index-CJ2UCif_.js";
+import "./index-Dc6cmm5c.js";
 document.title="Sagrada Biblia · Esencial";
 const titulo = document.querySelector("meta[name=apple-mobile-web-app-title]");
 if(titulo) titulo.content = "Biblia prueba";

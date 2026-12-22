@@ -34,9 +34,8 @@ main {max-width:668px}
   background:var(--luz),linear-gradient(var(--paper),var(--paper));box-shadow:none;
   padding-inline:max(calc(var(--edge) - 9px),calc((100vw - 668px)/2 + var(--edge) - 9px));
 }
-.bar .marca {--tam-marca:clamp(16px,4.7vw,20px);gap:8px;margin-left:6px;letter-spacing:-.04em}
+.bar .marca {margin-left:6px}
 .bar .marca b {color:inherit}
-.bar .simbolo {width:26px;height:auto}
 .bar .acciones button::before, .bar .back span {display:none}
 .bar .acciones {gap:3px}
 .bar .acciones .aa {font:720 17px/1 var(--fu);letter-spacing:-.035em}
