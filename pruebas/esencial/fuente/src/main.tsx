@@ -1,4 +1,4 @@
-import { IndicadorLista } from './IndicadorLista';
+import './lista.css';
 import { adaptarTeclado } from './Teclado';
 import {
   Component,
@@ -460,7 +460,6 @@ function Biblia({ libros }: { libros: Libro[] }) {
           </button>
         </div>
       )}
-      <IndicadorLista ruta={ruta} />
       <nav className="tabs" aria-label="Navegación">
         <Indicador desplazamiento={pestana * 100 + '%'}/>
         {['Inicio', 'Libros', 'Guardados', 'Ajustes'].map((t, i) => (
