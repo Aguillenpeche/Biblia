@@ -32,3 +32,9 @@ La pantalla nueva entra durante 340 ms. Al pulsar una pestaña sube 7 px. Al ent
 Cada pantalla tiene una clave React y un elemento de contenido propio. Usa `usePaso(ref, ruta, sentido)` al cambiar de ruta o llama a `mostrarPantalla(elemento, paso)` al montar la vista nueva con el enrutador. Los valores admitidos son `tab`, `forward` y `back`. Omite la animación al arrancar, al actualizar datos en la misma vista y al saltar a un ancla dentro del texto. No combines la entrada con una segunda transición de la página completa. Al reducir el movimiento se conservan los cambios de vista sin desplazamientos.
 
 Prueba la ida y la vuelta, los cambios rápidos de pestaña, la lectura desde un marcador y la opción de reducir movimiento del sistema.
+
+## Color de la barra superior
+
+Los proyectos que usan el generador de arranque añaden `--arranque` al comando de sincronización. En el compilador, `arranqueEsencial` recibe un par de colores por cada fondo. El primero es el de la zona del reloj y el segundo el del resto de la pantalla de arranque. El estilo se integra en el HTML y funciona antes de iniciar React. En proyectos sin Vite se puede inyectar el resultado de `fondoInicial` dentro de `head`.
+
+Resuelve el tema antes de mostrar el logotipo. El color de `theme-color`, el de `html` y los píxeles superiores del logotipo y de la cabecera deben coincidir durante toda la apertura. Compruébalo con fondo blanco, claro, noche y automático en ambos modos del sistema. Oración Mental incluye ya este degradado en su HTML.

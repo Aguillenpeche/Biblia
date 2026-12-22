@@ -25,14 +25,12 @@
       } catch (e) {}
     </script>
     <style>
-      #marca-inicial { position: fixed; inset: 0; z-index: 10000; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; }
+      #marca-inicial { position: fixed; inset: 0; z-index: 10000; touch-action: none; user-select: none; -webkit-user-select: none; }
       #marca-inicial .centro { height: clamp(85%, var(--alto-inicial, 100%), 115%); display: grid; place-content: center; justify-items: center; gap: 18px; }
       /* Tras el símbolo central se revela la interfaz con la cabecera completa. */
       @keyframes apagar-marca { to { opacity: 0; } }
       #marca-inicial.salida .centro { animation: apagar-marca 150ms ease-out both; }
       #marca-inicial.salida { opacity: 0; transition: opacity 135ms ease-in-out 150ms; pointer-events: none; }
-      html.noche #marca-inicial { background: #141218; }
-      html.claro #marca-inicial { background: #faf6ef; }
       #marca-inicial svg { width: min(34vmin, 170px); height: auto; color: #5b3a87; }
       html.noche #marca-inicial svg { color: #c9b2ec; }
       :where(#marca-inicial) .marca-grande { font: 800 min(9vmin, 44px)/1.12 system-ui, sans-serif; letter-spacing: -0.05em; }

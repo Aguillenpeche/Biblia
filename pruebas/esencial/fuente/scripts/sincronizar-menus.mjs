@@ -3,10 +3,11 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const comprobar = process.argv.includes('--comprobar');
-const destinos = process.argv.slice(2).filter(s=>s!=='--comprobar');
+const destinos = process.argv.slice(2).filter(s=>s!=='--comprobar' && s!=='--arranque');
 if (!destinos.length) throw Error('Indica las carpetas que importan los menús.');
 const origen = fileURLToPath(new URL('../src/menus/',import.meta.url));
 const archivos = ['Menus.tsx','menus.css','Voz.tsx','Version.tsx','Transiciones.tsx'];
+if (process.argv.includes('--arranque')) archivos.push('Arranque.mjs');
 for (const destino of destinos) {
   const dir = resolve(destino,'menus');
   if (!comprobar) await mkdir(dir,{recursive:true});
