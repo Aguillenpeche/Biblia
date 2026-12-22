@@ -6,7 +6,7 @@ const comprobar = process.argv.includes('--comprobar');
 const destinos = process.argv.slice(2).filter(s=>s!=='--comprobar');
 if (!destinos.length) throw Error('Indica las carpetas que importan los menús.');
 const origen = fileURLToPath(new URL('../src/menus/',import.meta.url));
-const archivos = ['Menus.tsx','menus.css','Voz.tsx','Version.tsx'];
+const archivos = ['Menus.tsx','menus.css','Voz.tsx','Version.tsx','Transiciones.tsx'];
 for (const destino of destinos) {
   const dir = resolve(destino,'menus');
   if (!comprobar) await mkdir(dir,{recursive:true});

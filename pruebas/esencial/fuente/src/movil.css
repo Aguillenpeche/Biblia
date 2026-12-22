@@ -30,6 +30,10 @@ body textarea {
   -webkit-user-select: text;
   -webkit-touch-callout: default;
 }
+/* La entrada lateral de un capítulo no debe ensanchar el visor en WebKit. */
+html, body, #root {
+  overflow-x: clip;
+}
 body {
   padding-bottom: calc(90px + var(--pie));
 }
@@ -917,7 +921,7 @@ button:disabled {
     animation: panel 0.17s ease-out;
     transform-origin: top right;
   }
-  main,
+  main:not([data-em-paso]),
   dialog::backdrop {
     animation: aparecer 0.21s ease-out;
   }
@@ -942,9 +946,6 @@ button:disabled {
   }
   .row:active {
     transform: scale(0.99);
-  }
-  .indicador {
-    transition: transform 0.25s var(--curva-lector);
   }
 }
 

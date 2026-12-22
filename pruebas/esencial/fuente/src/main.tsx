@@ -16,6 +16,7 @@ import './movil.css';
 import './explorar.css';
 import './esencial.css';
 import { AjustesLectura, BotonAa } from './menus/Menus';
+import { Indicador, usePaso, type Paso } from './menus/Transiciones';
 import { Inicio, nombreLibro } from './Inicio';
 import { AjustesPortada, JesusMeHabla, Paralelos } from './Explorar';
 import { portadaInicial, portadaValida } from './escenas';
@@ -127,6 +128,11 @@ function App() {
 type Panel = 'aa' | 'voz' | 'copias' | null;
 function Biblia({ libros }: { libros: Libro[] }) {
   const [ruta, navegar] = useState(leerRuta);
+  const contenido = useRef<HTMLElement>(null);
+  const intencion = useRef<{ hash: string; paso: Paso } | null>(null);
+  function indicarPaso(enlace: HTMLAnchorElement, paso: Paso) {
+    intencion.current = enlace.hash === location.hash ? null : { hash: enlace.hash, paso };
+  }
   const [aj, ajustar] = useState<Ajustes>(() => {
     const datos = { ...inicial, ...tomar('ajustes', {}) };
     return portadaValida(datos.portada) ? datos : { ...datos, portada: portadaInicial };
@@ -235,6 +241,19 @@ function Biblia({ libros }: { libros: Libro[] }) {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [ruta]);
+  usePaso(contenido, ruta, (desde, hasta) => {
+    const accion = intencion.current;
+    intencion.current = null;
+    if (accion?.hash === location.hash) return accion.paso;
+    if (desde.v === 'cap' && hasta.v === 'cap') {
+      return hasta.b < desde.b || (hasta.b === desde.b && hasta.c < desde.c) ? 'back' : 'forward';
+    }
+    if (hasta.v === 'inicio' || desde.v === 'cap' ||
+        (desde.v === 'libro' && hasta.v === 'libros') ||
+        (desde.v === 'jesus' && desde.tema && hasta.v === 'jesus' && !hasta.tema)) return 'back';
+    if (desde.v === 'libros' && hasta.v === 'libros') return 'tab';
+    return 'forward';
+  });
   useEffect(() => {
     const barra = document.getElementById('avance-lectura')!;
     let fin = 0, raf = 0;
@@ -356,7 +375,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
     <>
       <header className="bar">
         {atras ? (
-          <a className="back" href={atras} aria-label={atrastxt}>
+          <a className="back" href={atras} aria-label={atrastxt} onClick={e => indicarPaso(e.currentTarget,'back')}>
             <Ico n="atras" />
             <span>{atrastxt}</span>
           </a>
@@ -416,7 +435,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
       )}
       {(avisos.visible || (avisos.pendiente && ruta.v === 'inicio' && !panel && voz.estado === 'parada')) &&
         avisos.ventana}
-      <main key={clave} data-vista={ruta.v}>
+      <main ref={contenido} key={clave} data-vista={ruta.v}>
         {ruta.v==='inicio' && <Inicio libros={libros} aj={aj} ultimo={ultimo} marcas={marcas} alternar={alternar} escuchar={escucharEnInicio}/>}
         {ruta.v==='ajustes' && <AjustesLectura letra={()=>abrir('aa')} voz={()=>abrir('voz')}
           copias={()=>abrir('copias')} actualizar={actualizar} version={version}>
@@ -471,15 +490,12 @@ function Biblia({ libros }: { libros: Libro[] }) {
       )}
       <span id="avance-lectura" aria-hidden="true"/>
       <nav className="tabs" aria-label="Navegación">
-        <div
-          aria-hidden="true"
-          className="indicador"
-          style={{ transform: 'translateX(' + pestana * 100 + '%)' }}
-        />
+        <Indicador desplazamiento={pestana * 100 + '%'}/>
         {['Inicio', 'Libros', 'Guardados', 'Ajustes'].map((t, i) => (
           <a
             key={t}
             href={['#/', '#/libros', '#/guardados', '#/ajustes'][i]}
+            onClick={e => indicarPaso(e.currentTarget,'tab')}
             aria-current={pestana === i ? 'page' : undefined}
             className={pestana === i ? 'on' : ''}
           >
