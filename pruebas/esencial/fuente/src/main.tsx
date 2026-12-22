@@ -1,3 +1,4 @@
+import { IndicadorLista } from './IndicadorLista';
 import { adaptarTeclado } from './Teclado';
 import {
   Component,
@@ -255,36 +256,6 @@ function Biblia({ libros }: { libros: Libro[] }) {
     if (desde.v === 'libros' && hasta.v === 'libros') return 'tab';
     return 'forward';
   });
-  useEffect(() => {
-    const barra = document.getElementById('avance-lectura')!;
-    let fin = 0, raf = 0;
-    const pintar = () => {
-      raf = 0;
-      const alto = document.documentElement.scrollHeight;
-      if (alto < innerHeight * 1.8) {
-        barra.style.opacity = '0';
-        return;
-      }
-      const limite = document.querySelector('.tabs')!.getBoundingClientRect().top || innerHeight;
-      const inicio = document.querySelector('.bar')!.getBoundingClientRect().bottom + 7;
-      const largo = Math.max(0,limite - inicio - 9);
-      const n = Math.max(28,largo * innerHeight / alto);
-      const y = Math.max(0,Math.min(1,scrollY / (alto-innerHeight)));
-      barra.style.height = n+'px';
-      barra.style.transform = 'translateY('+(inicio + y * (largo-n))+'px)';
-      barra.style.opacity = '.65';
-      clearTimeout(fin);
-      fin = window.setTimeout(()=>barra.style.opacity='0',700);
-    };
-    const mover = () => { if (!raf) raf = requestAnimationFrame(pintar) };
-    addEventListener('scroll', mover, {passive:true});
-    return () => {
-      removeEventListener('scroll', mover);
-      cancelAnimationFrame(raf);
-      clearTimeout(fin);
-      barra.style.opacity='0';
-    };
-  },[ruta]);
   function escribir(k: keyof Archivo, v: unknown) {
     if (guardar(k, v)) return true;
     avisar('No se pudo guardar en el dispositivo. Comprueba el espacio disponible.');
@@ -489,7 +460,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
           </button>
         </div>
       )}
-      <span id="avance-lectura" aria-hidden="true"/>
+      <IndicadorLista ruta={ruta} />
       <nav className="tabs" aria-label="Navegación">
         <Indicador desplazamiento={pestana * 100 + '%'}/>
         {['Inicio', 'Libros', 'Guardados', 'Ajustes'].map((t, i) => (

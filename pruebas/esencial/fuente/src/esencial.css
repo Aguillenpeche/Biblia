@@ -96,7 +96,6 @@ main {max-width:668px}
 .reproductor + .tabs + .aviso {bottom:calc(154px + var(--relleno))}
 html.inmersiva .reproductor {bottom:calc(8px + var(--pie))}
 
-#avance-lectura {position:fixed;top:0;right:3px;width:3px;z-index:16;border-radius:4px;background:var(--app);opacity:0;pointer-events:none;transition:opacity .22s}
 .lh {margin:25px 0 14px}
 .list {box-shadow:0 0 0 1px var(--line);border-radius:20px}
 .row {padding-inline:15px;min-height:62px}
