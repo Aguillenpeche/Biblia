@@ -22,26 +22,6 @@ html:not(.noche) .accesos a:first-child .ico { color: #983d56; background: #faea
 .temas .row .t, .preferencias .row .t, .enlaces-lectura .row .t { font-size: 16px; }
 .preferencias label { cursor: pointer; }
 .preferencias input { cursor: pointer; flex: none; margin: 0; width: 22px; height: 22px; accent-color: var(--app); }
-.preferencias input[role=switch] {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 46px; height: 28px;
-  padding: 3px; border-radius: 18px; border: 0;
-  background: #818998;
-  transition: background .2s ease;
-}
-.preferencias input[role=switch]:checked { background: #684493; }
-html.noche .preferencias input[role=switch]:checked { background: #8862bf; }
-.preferencias input[role=switch]::after {
-  content: '';
-  display: block;
-  width: 22px; height: 22px;
-  border-radius: 100%;
-  background: white;
-  box-shadow: 0 1px 3px #0002;
-  transition: transform .18s ease;
-}
-.preferencias input[role=switch]:checked::after { transform: translateX(18px); }
 .fiestas .row { min-height: 52px; }
 .pie-ajustes { color: var(--soft); font: 530 14px/1.48 var(--fu); margin: 14px 5px; }
 .buscar-relato {

@@ -1,3 +1,4 @@
+import { Grupo, Interruptor } from './menus/Menus';
 import { useState } from 'react';
 import { Ico } from './comun';
 import { plano } from './datos';
@@ -77,19 +78,14 @@ export function AjustesPortada({
   const { porHora, especiales, ocultas } = opciones;
   return (
     <section className="preferencias">
-      <h1 className="lh">Portada</h1>
-      <div className="list">
-        <label className="row">
-          <span className="t">Según la hora del día<small>Al desactivarlo, la lectura sugerida será la llamada de Simón y Andrés.</small></span>
-          <input type="checkbox" role="switch" aria-label="Según la hora del día" checked={porHora}
-            onChange={() => cambiar({ ...opciones, porHora: !porHora })} />
-        </label>
-        <label className="row">
-          <span className="t">Pasajes especiales<small>En las fechas elegidas sustituyen a la lectura sugerida.</small></span>
-          <input type="checkbox" role="switch" aria-label="Pasajes especiales" checked={especiales}
-            onChange={() => cambiar({ ...opciones, especiales: !especiales })} />
-        </label>
-      </div>
+      <Grupo titulo="Portada">
+        <Interruptor texto="Según la hora del día" activo={porHora}
+          detalle="Al desactivarlo, la lectura sugerida será la llamada de Simón y Andrés."
+          cambiar={porHora => cambiar({ ...opciones, porHora })}/>
+        <Interruptor texto="Pasajes especiales" activo={especiales}
+          detalle="En las fechas elegidas sustituyen a la lectura sugerida."
+          cambiar={especiales => cambiar({ ...opciones, especiales })}/>
+      </Grupo>
       {especiales && <>
         <h2 className="lh">Tiempos y solemnidades</h2>
         <div className="list fiestas">

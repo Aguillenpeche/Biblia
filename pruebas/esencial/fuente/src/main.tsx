@@ -15,6 +15,7 @@ import './copias.css';
 import './movil.css';
 import './explorar.css';
 import './esencial.css';
+import { AjustesLectura, BotonAa } from './menus/Menus';
 import { Inicio, nombreLibro } from './Inicio';
 import { AjustesPortada, JesusMeHabla, Paralelos } from './Explorar';
 import { portadaInicial, portadaValida } from './escenas';
@@ -397,14 +398,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
               <Ico n="marca" lleno={seleccionado} />
             </button>
           ) : null}
-          <button
-            className="aa"
-            aria-label="Tamaño de letra y fondo"
-            aria-expanded={panel === 'aa'}
-            onClick={() => abrir(panel === 'aa' ? null : 'aa')}
-          >
-            Aa
-          </button>
+          <BotonAa abierto={panel === 'aa'} abrir={() => abrir(panel === 'aa' ? null : 'aa')}/>
           {!esCap && ruta.v !== 'buscar' && <a className="buscar-arriba" href="#/buscar" aria-label="Buscar en la Biblia"><Ico n="buscar"/></a>}
         </div>
       </header>
@@ -424,19 +418,12 @@ function Biblia({ libros }: { libros: Libro[] }) {
         avisos.ventana}
       <main key={clave} data-vista={ruta.v}>
         {ruta.v==='inicio' && <Inicio libros={libros} aj={aj} ultimo={ultimo} marcas={marcas} alternar={alternar} escuchar={escucharEnInicio}/>}
-        {ruta.v==='ajustes' && <section className="acciones-ajustes">
-          <h1 className="lh">Lectura</h1>
-          <div className="list">
-            <button className="row" onClick={()=>abrir('aa')}><Ico n="libro"/><span className="t">Letra y fondo</span><Ico n="der"/></button>
-            <button className="row" onClick={()=>abrir('voz')}><Ico n="sonido"/><span className="t">Interlineado y voz</span><Ico n="der"/></button>
-            <button className="row" onClick={()=>abrir('copias')}><Ico n="copia"/><span className="t">Copias de seguridad</span><Ico n="der"/></button>
-            <button className="row" onClick={actualizar}><Ico n="refresh-cw"/><span className="t">Buscar actualizaciones</span><Ico n="der"/></button>
-          </div>
-          <p className="pie-ajustes">Esencial · {version} · Los datos de esta prueba se guardan por separado en este dispositivo.</p>
-        </section>}
+        {ruta.v==='ajustes' && <AjustesLectura letra={()=>abrir('aa')} voz={()=>abrir('voz')}
+          copias={()=>abrir('copias')} actualizar={actualizar} version={version}>
+          <AjustesPortada opciones={aj.portada} cambiar={(portada) => cambiar({ portada })} />
+        </AjustesLectura>}
         {ruta.v === 'jesus' && <JesusMeHabla tema={ruta.tema} />}
         {ruta.v === 'paralelos' && <Paralelos />}
-        {ruta.v === 'ajustes' && <AjustesPortada opciones={aj.portada} cambiar={(portada) => cambiar({ portada })} />}
         {ruta.v === 'libros' && <Libros libros={libros} filtro={ruta.filtro} />}
         {ruta.v === 'libro' && (
           <LibroVista l={l!} b={ruta.b} marcas={[...marcas, ...pasajes]} ultimo={ultimo} />
