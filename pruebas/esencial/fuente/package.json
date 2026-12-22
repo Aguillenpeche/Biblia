@@ -1,7 +1,7 @@
 {
   "name": "biblia-navarra",
   "private": true,
-  "version": "1.2.7-esencial.12",
+  "version": "1.2.7-esencial.13",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -240,12 +240,15 @@ function Biblia({ libros }: { libros: Libro[] }) {
       removeEventListener('keydown', tecla);
     };
   }, [motor]);
+  // Los tres filtros de Libros comparten pantalla, foco y posición de desplazamiento.
+  const clave = ruta.v === 'libros' ? '#/libros' : location.hash || '#/';
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
-  }, [ruta]);
+  }, [clave]);
   usePaso(contenido, ruta, (desde, hasta) => {
     const accion = intencion.current;
     intencion.current = null;
+    if (desde.v === 'libros' && hasta.v === 'libros') return null;
     if (accion?.hash === location.hash) return accion.paso;
     if (desde.v === 'cap' && hasta.v === 'cap') {
       return hasta.b < desde.b || (hasta.b === desde.b && hasta.c < desde.c) ? 'back' : 'forward';
@@ -253,7 +256,6 @@ function Biblia({ libros }: { libros: Libro[] }) {
     if (hasta.v === 'inicio' || desde.v === 'cap' ||
         (desde.v === 'libro' && hasta.v === 'libros') ||
         (desde.v === 'jesus' && desde.tema && hasta.v === 'jesus' && !hasta.tema)) return 'back';
-    if (desde.v === 'libros' && hasta.v === 'libros') return 'tab';
     return 'forward';
   });
   function escribir(k: keyof Archivo, v: unknown) {
@@ -333,7 +335,6 @@ function Biblia({ libros }: { libros: Libro[] }) {
   const atrastxt = 'Volver';
   const pestana = ruta.v === 'guardados' ? 2 : ruta.v === 'ajustes' ? 3 :
     ['libros','libro','cap','buscar'].includes(ruta.v) ? 1 : 0;
-  const clave = location.hash || '#/';
   function escucharEnInicio(destino:string, bloques:string[], desde:number){
     desdeInicio.current=destino;
     motor.empezar(bloques,desde);
