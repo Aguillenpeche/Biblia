@@ -44,6 +44,14 @@ export function crearLector(o: Opciones) {
   let palabras = 0;
   let fuera = false;
 
+  // En un iPhone la voz puede quedarse en "speaking" después de que iOS
+  // suspenda la app. La pausa la decide el lector al salir, sin esperar al motor.
+  const pausaAlSalir = typeof navigator !== 'undefined' && (
+    ('standalone' in navigator && navigator.standalone === true) ||
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+
   const avisar = () => o.alCambiar(estado, estado === 'parada' ? -1 : (cola[pos]?.bloque ?? -1));
 
   function soltar() {
@@ -53,7 +61,10 @@ export function crearLector(o: Opciones) {
     clearTimeout(siguiente);
     clearTimeout(revision);
     // No interrumpir otras aplicaciones al navegar sin locución propia.
-    if (propia) motor()?.cancel();
+    if (propia) {
+      // La aplicación puede estar suspendiéndose y la voz ya estar inaccesible.
+      try { motor()?.cancel(); } catch { /* La locución ya quedó invalidada. */ }
+    }
   }
 
   // Las interrupciones del teléfono nunca deben alternar la pausa. Pueden
@@ -90,19 +101,34 @@ export function crearLector(o: Opciones) {
   function observar() {
     const salir = () => {
       fuera = true;
-      sincronizar();
+      if (pausaAlSalir) interrumpir();
+      else sincronizar();
     };
     const volver = () => {
       if (document.hidden) return;
       fuera = false;
-      sincronizar();
+      if (!pausaAlSalir) return sincronizar();
+      // También puede llegar solo la señal de vuelta. Volver a pintar la pausa
+      // si la interfaz quedó congelada antes de representar el cambio.
+      if (estado === 'pausa') avisar();
+      else interrumpir();
     };
-    const visibilidad = () => document.hidden ? salir() : volver();
+    const visibilidad = () => document.hidden || document.visibilityState === 'hidden' ? salir() : volver();
+    if (pausaAlSalir) {
+      window.addEventListener('blur', salir);
+      document.addEventListener('freeze', salir);
+      document.addEventListener('resume', volver);
+    }
     document.addEventListener('visibilitychange', visibilidad);
     window.addEventListener('pagehide', salir);
     window.addEventListener('pageshow', volver);
     window.addEventListener('focus', volver);
     return () => {
+      if (pausaAlSalir) {
+        window.removeEventListener('blur', salir);
+        document.removeEventListener('freeze', salir);
+        document.removeEventListener('resume', volver);
+      }
       document.removeEventListener('visibilitychange', visibilidad);
       window.removeEventListener('pagehide', salir);
       window.removeEventListener('pageshow', volver);
@@ -122,6 +148,7 @@ export function crearLector(o: Opciones) {
 
   function decir(reintento = false) {
     if (estado !== 'sonando') return;
+    if (pausaAlSalir && document.hidden) return interrumpir();
     const f = cola[pos];
     if (!f) {
       parar();
@@ -150,7 +177,7 @@ export function crearLector(o: Opciones) {
     };
     u.onend = () => {
       if (!vigente()) return;
-      if (motor()?.paused) return interrumpir();
+      if ((pausaAlSalir && document.hidden) || motor()?.paused) return interrumpir();
       clearTimeout(vigilante);
       clearTimeout(revision);
       actual = null;
