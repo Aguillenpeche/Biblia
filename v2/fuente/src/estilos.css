@@ -1,0 +1,242 @@
+/* Sagrada Biblia · misma estética que el Misal: Manrope, fondos Blanco / Claro / Noche y un color propio (morado). */
+:root {
+  --fu: 'Manrope Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --fs: 1;
+  --tlh: 1.62;
+  --top: env(safe-area-inset-top, 0px);
+  --bar: calc(56px + var(--top));
+  --edge: max(18px, env(safe-area-inset-left));
+  --app: #5b3a87;
+  --app-2: #3f2763;
+  --tint: #efe8f7;
+  --gold: #a87a2a;
+  --paper: #fff;
+  --card: #fff;
+  --ink: #1d1a22;
+  --ink2: #3a3442;
+  --soft: #6b6475;
+  --line: rgba(40, 25, 60, 0.13);
+  --line2: rgba(40, 25, 60, 0.06);
+  color-scheme: light;
+}
+html.claro {
+  --paper: #faf6ef;
+  --card: #fff;
+  --ink: #1f1a16;
+  --ink2: #3a332d;
+  --soft: #706359;
+  --line: rgba(70, 50, 30, 0.13);
+  --line2: rgba(70, 50, 30, 0.07);
+}
+html.noche {
+  --app: #c9b2ec;
+  --app-2: #a68bd4;
+  --tint: rgba(201, 178, 236, 0.13);
+  --gold: #e2b866;
+  --paper: #0e151f;
+  --card: #161f2b;
+  --ink: #ece5d9;
+  --ink2: #d5cdc0;
+  --soft: #b4b8c2;
+  --line: rgba(236, 229, 217, 0.12);
+  --line2: rgba(236, 229, 217, 0.06);
+  color-scheme: dark;
+}
+html.amplio { --tlh: 1.9; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); }
+body {
+  margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink); font-family: var(--fu); font-weight: 500;
+  font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  padding: var(--bar) 0 calc(150px + env(safe-area-inset-bottom));
+}
+body * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+body input, body .texto, body .texto * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--app); outline-offset: 2px; }
+main { max-width: 40rem; margin: 0 auto; padding: 0 var(--edge) 1rem; }
+.cargando { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--paper); padding: 0 24px; text-align: center; }
+.cargando .simbolo { color: var(--app); width: min(34vmin, 170px); height: auto; }
+.marca-grande, .marca {
+  font: 800 var(--tam-marca, min(9vmin, 44px)) / 1.12 var(--fu);
+  letter-spacing: -0.05em; white-space: nowrap;
+}
+.marca-grande b, .marca b { color: var(--app); font-weight: inherit; }
+.cargando p { color: var(--soft); font-weight: 600; max-width: 22rem; }
+
+/* ---------- barra superior ---------- */
+.bar {
+  position: fixed; z-index: 20; inset: 0 0 auto; height: var(--bar); padding: var(--top) 6px 0;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: var(--paper); box-shadow: 0 1px 0 var(--line);
+}
+.bar .back { justify-self: start; display: inline-flex; align-items: center; height: 44px; padding: 0 8px 0 2px; color: var(--app); font: 710 16px/1.3 var(--fu); max-width: 130px; }
+.bar .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bar svg.lleno { fill: currentColor; }
+.bar .bt { font: 760 16px/1.3 var(--fu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 250px); }
+/* Logotipo de la portada: símbolo y «Sagrada» en tinta, «Biblia» en morado, como «Misal Romano». */
+.marca {
+  grid-column: 1 / 3; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 8px;
+  --tam-marca: clamp(19px, 5.5vw, 25px); color: var(--ink);
+}
+.marca .simbolo { color: var(--app); flex: none; }
+@media (max-width: 374px) { .marca { gap: 6px; margin-left: 4px; } .marca .simbolo { width: 30px; } }
+.acciones { justify-self: end; display: flex; align-items: center; gap: 2px; }
+.acciones button { height: 44px; min-width: 44px; border: 0; background: none; color: var(--app); border-radius: 10px; }
+.acciones .aa { font: 750 18px/1 var(--fu); letter-spacing: -0.02em; padding: 0 10px; }
+.acciones .icono.on { color: var(--gold); }
+
+/* ---------- panel Aa ---------- */
+.velo { position: fixed; inset: 0; z-index: 25; }
+.panel {
+  position: fixed; z-index: 30; top: calc(var(--bar) + 6px); right: 10px; width: min(20rem, calc(100vw - 20px));
+  max-height: calc(100dvh - var(--bar) - 20px); overflow-y: auto; background: var(--card); border-radius: 16px; padding: 16px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--line);
+}
+.panel > p { font: 650 12px/1 var(--fu); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); margin: 14px 2px 9px; }
+.panel > p:first-child { margin-top: 2px; }
+.seg { display: flex; gap: 4px; background: var(--line2); border-radius: 11px; padding: 3px; margin-bottom: 8px; }
+.seg button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: none; font: 600 14.5px/1.2 var(--fu); padding: 4px 6px; }
+.seg button.on { background: var(--card); color: var(--app); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+html.noche .seg button.on { background: #24303f; }
+.panel select { width: 100%; min-height: 44px; font-size: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 0 10px; margin-bottom: 8px; }
+.probar { width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: var(--tint); color: var(--app); font: 700 15px/1 var(--fu); }
+
+/* ---------- pestañas y reproductor ---------- */
+.tabs {
+  position: fixed; z-index: 20; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr);
+  padding: 6px max(6px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line);
+}
+.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 50px; color: var(--soft); font: 660 12px/1.2 var(--fu); }
+.tabs svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tabs a.on { color: var(--app); font-weight: 800; }
+.tabs a.on svg { stroke-width: 2; }
+.reproductor {
+  position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); bottom: calc(72px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 40px; background: var(--card);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--line);
+}
+.reproductor button { width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; color: var(--app); display: grid; place-items: center; }
+.reproductor button.grande { background: var(--app); color: #fff; }
+html.noche .reproductor button.grande { color: #1a1225; }
+.reproductor svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
+.aviso {
+  position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(140px + env(safe-area-inset-bottom));
+  max-width: calc(100vw - 32px); background: var(--ink); color: var(--paper); border-radius: 12px; padding: 11px 16px; font: 600 14.5px/1.35 var(--fu); text-align: center;
+}
+
+/* ---------- listas ---------- */
+.lh { font: 650 12.5px/1.45 var(--fu); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); margin: 26px 4px 10px; }
+.intro { font: 450 15px/1.45 var(--fu); color: var(--soft); margin: 14px 4px 0; }
+.list { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.row { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 11px 14px 11px 16px; position: relative; }
+.row + .row::before { content: ''; position: absolute; top: 0; right: 0; left: 16px; height: 1px; background: var(--line); }
+a.row:active, .row a:active { background: var(--line2); }
+.row .n { flex: none; width: 2.6rem; text-align: center; font: 800 15px/1 var(--fu); color: var(--app); }
+.row .t { flex: 1; min-width: 0; font-size: 17px; line-height: 1.3; }
+.row small { display: block; font: 520 13.5px/1.4 var(--fu); color: var(--soft); margin-top: 3px; }
+.row .ch { flex: none; width: 9px; height: 9px; border-right: 2px solid var(--soft); border-top: 2px solid var(--soft); transform: rotate(45deg); opacity: 0.55; margin-right: 4px; }
+.testamento { margin-top: 26px; }
+
+/* ---------- portada ---------- */
+.portada { margin-top: clamp(14px, 4vw, 24px); border-radius: 23px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 8px 30px rgba(46, 27, 77, 0.1); }
+.escena { display: block; width: 100%; height: clamp(170px, 52vw, 260px); object-fit: cover; object-position: 60% 50%; }
+.portada-cuerpo { padding: 20px clamp(16px, 5vw, 26px) clamp(18px, 5vw, 26px); text-align: center; }
+.portada h1 { margin: 0; font: 800 min(2.5rem, 10vw)/1.05 var(--fu); letter-spacing: -0.05em; }
+.portada .sub { margin: 8px 0 0; font: 550 14.5px/1.4 var(--fu); color: var(--soft); }
+.hoy { display: block; margin: 20px 0 0; padding: 16px 18px 14px; border-radius: 16px; background: var(--tint); text-align: left; }
+.hoy small { display: block; font: 700 11.5px/1 var(--fu); letter-spacing: 0.12em; text-transform: uppercase; color: var(--app); margin-bottom: 9px; }
+.hoy q { display: block; font: 560 17px/1.5 var(--fu); color: var(--ink); quotes: '«' '»'; text-wrap: pretty; }
+.hoy cite { display: block; margin-top: 8px; font: 700 13.5px/1.2 var(--fu); font-style: normal; color: var(--app); }
+.empezar {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin-top: 16px; padding: 13px 16px; border-radius: 15px;
+  background: linear-gradient(180deg, #6b47a0, #4a2e73); color: #fff; text-align: left; box-shadow: 0 4px 14px rgba(63, 39, 99, 0.33), inset 0 1px 0 rgba(255, 255, 255, 0.19);
+}
+.empezar span { font: 760 17px/1.25 var(--fu); }
+.empezar small { display: block; font: 560 13.5px/1.3 var(--fu); opacity: 0.85; }
+.empezar svg, .accesos svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.accesos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.accesos a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; background: var(--line2); box-shadow: inset 0 0 0 1px var(--line); font: 700 15px/1 var(--fu); color: var(--app); }
+.accesos svg { width: 20px; height: 20px; }
+.empezar:active, .accesos a:active, .hoy:active { transform: scale(0.985); }
+.vacio { text-align: center; padding: 60px 10px; color: var(--soft); font-weight: 650; }
+.vacio svg { width: 40px; height: 40px; fill: none; stroke: var(--app); stroke-width: 1.6; stroke-linejoin: round; margin-bottom: 10px; }
+.quitar { flex: none; border: 0; background: var(--line2); color: var(--soft); border-radius: 20px; padding: 0 12px; height: 34px; font: 650 13.5px/1 var(--fu); }
+
+/* ---------- libro: capítulos ---------- */
+.ph { text-align: center; padding: 28px 0 6px; }
+.ph .kk { font: 650 12px/1.3 var(--fu); letter-spacing: 0.18em; text-transform: uppercase; color: var(--app); margin-bottom: 10px; }
+.ph h1 { margin: 0; font: 800 calc(2.1rem * var(--fs)) / 1.1 var(--fu); letter-spacing: -0.035em; text-wrap: balance; }
+.ph::after {
+  content: ''; display: block; width: 8px; height: 8px; margin: 16px auto 0; border-radius: 50%; background: var(--gold);
+  box-shadow: -22px 0 0 -3px var(--gold), 22px 0 0 -3px var(--gold);
+}
+.caps { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.caps a {
+  display: grid; place-items: center; height: 52px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line);
+  font: 700 17px/1 var(--fu); font-variant-numeric: tabular-nums; position: relative;
+}
+.caps a.prologo { grid-column: span 2; font-size: 15px; }
+.caps a.ultimo { background: var(--app); color: #fff; box-shadow: none; }
+html.noche .caps a.ultimo { color: #1a1225; }
+.caps a.guardado::after { content: ''; position: absolute; top: 6px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.caps a:active { background: var(--tint); }
+
+/* ---------- lector ---------- */
+.escuchar {
+  display: flex; align-items: center; justify-content: center; gap: 9px; margin: 18px auto 6px; min-height: 46px; padding: 0 20px;
+  border: 0; border-radius: 30px; background: var(--tint); color: var(--app); font: 720 15.5px/1 var(--fu);
+}
+.escuchar svg { width: 16px; height: 16px; fill: currentColor; }
+.texto { font-size: calc(1.1rem * var(--fs)); line-height: var(--tlh); color: var(--ink); padding-top: 8px; }
+.texto h2 { font: 750 calc(0.82rem * var(--fs)) / 1.4 var(--fu); letter-spacing: 0.07em; text-transform: uppercase; color: var(--soft); text-align: center; margin: 1.8em 0 0.6em; text-wrap: balance; }
+.texto h3 { font: 760 calc(1.12rem * var(--fs)) / 1.3 var(--fu); color: var(--app); margin: 1.5em 0 0.5em; text-wrap: balance; }
+.texto .pr { margin: 0 0 0.62em; hyphens: manual; }
+/* La alineación se aplica a los pasajes, incluidas las citas fuera del lector. */
+.texto :is(.pr, .ln), .resultados .t, .hoy q, .lectura-portada p, .verso-hoy > span, blockquote, .extracto {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+html.justificado :is(.texto .pr, .texto .ln, .resultados .t, .hoy q, .lectura-portada p, .verso-hoy > span, blockquote, .extracto) {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+html.justificado .texto p.ln { padding-left: 0; text-indent: 0; }
+html.justificado .texto .ln + .ln { margin-top: .35em; }
+.texto .inicio-versiculo { display: inline-block; max-width: 100%; text-indent: 0; text-align: start; vertical-align: baseline; }
+.texto .inicio-versiculo .v, .resultados .t > b { white-space: nowrap; -webkit-hyphens: none; hyphens: none; }
+.texto .ln { margin: 0; padding-left: 1.4em; text-indent: -1.4em; }
+.texto .ln.sg { padding-left: 2.6em; }
+.texto .ln + .pr, .texto .pr + .ln { margin-top: 0.62em; }
+.texto .quien { font: 700 calc(0.92rem * var(--fs)) / 1.3 var(--fu); font-style: italic; color: var(--app); margin: 1.2em 0 0.3em; }
+.texto sup.v { font: 800 0.62em/1 var(--fu); color: var(--app); vertical-align: 0.5em; margin: 0 0.22em 0 0.08em; scroll-margin: 120px; }
+.texto .hablando { background: var(--tint); border-radius: 6px; box-shadow: 0 0 0 4px var(--tint); }
+.texto .destacado { animation: destello 2.6s ease-out; border-radius: 6px; }
+@keyframes destello { from { background: var(--tint); box-shadow: 0 0 0 4px var(--tint); } to { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+.pn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 34px 0 0; }
+.pn a { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 8px 12px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font: 680 14.5px/1.25 var(--fu); color: var(--app); }
+.pn a.sig { justify-content: flex-end; text-align: right; }
+.pn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.creditos { font: 500 12.5px/1.5 var(--fu); color: var(--soft); text-align: center; margin: 34px 8px 0; }
+
+/* ---------- buscar ---------- */
+.buscador { display: flex; gap: 8px; margin-top: 18px; }
+.buscador input {
+  flex: 1; min-width: 0; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); padding: 0 14px; font-size: 16px; outline: none;
+}
+.buscador input:focus { border-color: var(--app); }
+.buscador button { flex: none; height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--app); color: #fff; font: 720 15.5px/1 var(--fu); }
+html.noche .buscador button { color: #1a1225; }
+.cita { margin-top: 14px; }
+.resultados .row { align-items: flex-start; }
+.resultados .t { font-size: calc(15.5px * var(--fs)); line-height: 1.45; }
+.resultados b { color: var(--app); font-weight: 800; margin-right: 2px; }
+mark { background: var(--tint); color: inherit; border-radius: 3px; padding: 0 1px; box-shadow: inset 0 -2px 0 var(--app); }

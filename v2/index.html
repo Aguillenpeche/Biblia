@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es" class="blanco">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#fbedff" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>Sagrada Biblia</title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2" />
+    <meta name="description" content="App para leer la Sagrada Biblia completa en el móvil, con índice de los 73 libros, buscador de citas y palabras, capítulos guardados y lectura en voz alta. Estética limpia con letra Manrope, color morado y fondos Blanco, Claro y Noche." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+    <link rel="icon" href="icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Biblia" />
+    
+    <script>
+      // Aplica el fondo guardado antes de pintar, para que no parpadee.
+      try {
+        var f = JSON.parse(localStorage.getItem('biblia:v2:ajustes') || '{}').fondo || 'auto';
+        if (f === 'auto') f = matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'blanco';
+        document.documentElement.className = f;
+        document.querySelector('meta[name=theme-color]').content = f === 'noche' ? '#282032' : f === 'claro' ? '#f8ebed' : '#fbedff';
+      } catch (e) {}
+    </script>
+    <style>
+      #marca-inicial { position: fixed; inset: 0; z-index: 10000; touch-action: none; user-select: none; -webkit-user-select: none; }
+      #marca-inicial .centro { height: clamp(85%, var(--alto-inicial, 100%), 115%); display: grid; place-content: center; justify-items: center; gap: 18px; }
+      /* Tras el símbolo central se revela la interfaz con la cabecera completa. */
+      @keyframes apagar-marca { to { opacity: 0; } }
+      #marca-inicial.salida .centro { animation: apagar-marca 150ms ease-out both; }
+      #marca-inicial.salida { opacity: 0; transition: opacity 135ms ease-in-out 150ms; pointer-events: none; }
+      #marca-inicial svg { width: min(34vmin, 170px); height: auto; color: #5b3a87; }
+      html.noche #marca-inicial svg { color: #c9b2ec; }
+      :where(#marca-inicial) .marca-grande { font: 800 min(9vmin, 44px)/1.12 system-ui, sans-serif; letter-spacing: -0.05em; }
+      html.noche #marca-inicial { color: var(--ink, #ece5d9); }
+      #marca-inicial b { color: var(--app, #5b3a87); font-weight: inherit; }
+      html.noche #marca-inicial b { color: #c9b2ec; }
+      #ayuda-inicio { max-width: 22em; padding: 0 20px; font: 500 17px/1.5 -apple-system, sans-serif; text-align: center; color: #1d1a22; }
+      html.noche #ayuda-inicio { color: #ece5d9; }
+      #ayuda-inicio button { min-height: 46px; padding: 8px 22px; background: #5b3a87; border: 0; border-radius: 12px; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-DgP7px2J.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-EM0MIm_J.css">
+  <style data-arranque-esencial>
+html.blanco { --cielo:#fbedff; --papel-inicial:#fff; background-color:var(--cielo) }
+html.claro { --cielo:#f8ebed; --papel-inicial:#f8f2e6; background-color:var(--cielo) }
+html.noche { --cielo:#282032; --papel-inicial:#151519; background-color:var(--cielo) }
+html:is(.blanco,.claro,.noche) :is(#apertura,#marca-inicial) {
+  background:linear-gradient(to bottom, var(--cielo) calc(env(safe-area-inset-top,0px) + 14px),
+    var(--papel-inicial) calc(env(safe-area-inset-top,0px) + 100px));
+}
+</style>
+</head>
+  <body>
+    <div id="marca-inicial" aria-label="Sagrada Biblia">
+      <div class="centro">
+        <svg viewBox="-62 -42 124 88" aria-hidden="true">
+          <path d="M0-22C-14-32-34-34-52-30V30C-34 26-14 28 0 38 14 28 34 26 52 30V-30C34-34 14-32 0-22ZM0-22V36" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M20-31L32-32V6L26 0 20 6Z" fill="var(--gold, #a87a2a)" />
+        </svg>
+        <div class="marca-grande">Sagrada <b>Biblia</b></div>
+        <section id="ayuda-inicio" role="alert" hidden>
+          <p>La Biblia aún no se ha abierto. Comprueba la conexión e inténtalo de nuevo.</p>
+          <button type="button">Reintentar</button>
+        </section>
+      </div>
+    </div>
+    <div id="root" inert></div>
+    <script>
+      // React prepara el contenido por debajo del mismo logotipo que se muestra desde el principio.
+      requestAnimationFrame(function () {
+        performance.mark('biblia-inicio');
+        // Conservar el centro inicial si el móvil ajusta la altura de sus barras.
+        var inicio = document.getElementById('marca-inicial');
+        if (inicio && inicio.clientHeight) inicio.style.setProperty('--alto-inicial', inicio.clientHeight + 'px');
+      });
+      (function () {
+        var ayuda = document.getElementById('ayuda-inicio');
+        ayuda.querySelector('button').addEventListener('click', function () { location.reload(); });
+        function comprobarInicio() {
+          if (ayuda.isConnected) ayuda.hidden = false;
+        }
+        // Si el módulo queda pendiente, DOMContentLoaded puede tardar en llegar.
+        setTimeout(comprobarInicio, 15000);
+        document.addEventListener('DOMContentLoaded', function () {
+          // Si falla el módulo, ofrecer ayuda sin esperar a que venza el plazo del índice.
+          setTimeout(function () {
+            if (!document.getElementById('root').firstChild) comprobarInicio();
+          }, 1200);
+        }, { once: true });
+      })();
+    </script>
+  </body>
+</html>

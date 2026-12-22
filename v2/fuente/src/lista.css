@@ -1,0 +1,4 @@
+/* El navegador gestiona el movimiento de la página y de los campos editables.
+   La barra lateral se oculta sin limitar el desplazamiento ni el teclado. */
+* { scrollbar-width: none }
+::-webkit-scrollbar { display: none; width: 0; height: 0 }
