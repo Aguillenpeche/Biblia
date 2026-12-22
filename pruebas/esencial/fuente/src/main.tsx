@@ -1,3 +1,4 @@
+import { adaptarTeclado } from './Teclado';
 import {
   Component,
   StrictMode,
@@ -535,6 +536,7 @@ class Protector extends Component<{ children: ReactNode }, { error: string }> {
   }
 }
 
+adaptarTeclado();
 createRoot(raiz).render(
   <StrictMode>
     <Protector>
