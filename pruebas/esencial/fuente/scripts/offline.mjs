@@ -53,7 +53,7 @@ console.log('sw.js: versión', version, '·', archivos.length, 'archivos');
 // La instalación habitual puede servir su HTML guardado en la primera visita a
 // una subcarpeta. Sus rutas relativas se resuelven aquí, dentro de Esencial.
 // Estos enlaces locales solo cubren esa visita. Después manda el SW de la prueba.
-const versiones = ["index-BHOOkauJ.css","index-BLUuVda9.js","index-Bz_iHrOn.js","index-C3JwX-bU.css","index-D1AAljMW.js","index-D7Zhr3oN.js","index-DG6ng-Y9.css","index-DM8fNdcS.js","index-DOw-DFxT.css","index-DX1OK14C.js","index-MauNhXRh.css","index-U2_OXODi.js","index-jva_MxEc.js","index-vkENCGEQ.js","index-BihNBVPW.js","index-DAP6WzI9.css","index-CYByiHZu.js","index-rVfVY8sm.css"];
+const versiones = ["index-BHOOkauJ.css","index-BLUuVda9.js","index-Bz_iHrOn.js","index-C3JwX-bU.css","index-D1AAljMW.js","index-D7Zhr3oN.js","index-DG6ng-Y9.css","index-DM8fNdcS.js","index-DOw-DFxT.css","index-DX1OK14C.js","index-MauNhXRh.css","index-U2_OXODi.js","index-jva_MxEc.js","index-vkENCGEQ.js","index-BihNBVPW.js","index-DAP6WzI9.css","index-CYByiHZu.js","index-rVfVY8sm.css","index-Cv8Mzs_W.js"];
 const js = archivos.find(p=>p.startsWith('assets/index-') && p.endsWith('.js')).slice(7);
 const css = archivos.find(p=>p.startsWith('assets/index-') && p.endsWith('.css')).slice(7);
 for (const nombre of versiones) {

@@ -39,7 +39,10 @@ export function crearLector(o: Opciones) {
   let estado: EstadoVoz = 'parada';
   let actual: SpeechSynthesisUtterance | null = null;
   let vigilante = 0,
-    siguiente = 0;
+    siguiente = 0,
+    revision = 0;
+  let palabras = 0;
+  let fuera = false;
 
   const avisar = () => o.alCambiar(estado, estado === 'parada' ? -1 : (cola[pos]?.bloque ?? -1));
 
@@ -48,8 +51,64 @@ export function crearLector(o: Opciones) {
     actual = null;
     clearTimeout(vigilante);
     clearTimeout(siguiente);
+    clearTimeout(revision);
     // No interrumpir otras aplicaciones al navegar sin locución propia.
     if (propia) motor()?.cancel();
+  }
+
+  // Las interrupciones del teléfono nunca deben alternar la pausa. Pueden
+  // llegar varias señales (pantalla oculta, onpause, onerror) por una sola salida.
+  function interrumpir() {
+    if (estado !== 'sonando') return;
+    estado = 'pausa';
+    soltar();
+    avisar();
+  }
+
+  // Hay navegadores que suspenden la voz sin enviar onpause. Comprobamos la
+  // locución concreta, nunca la espera entre frases ni una locución posterior.
+  function sincronizar() {
+    clearTimeout(revision);
+    const u = actual;
+    if (!u || estado !== 'sonando') return;
+    if (motor()?.paused) return interrumpir();
+    const anterior = palabras;
+    revision = window.setTimeout(() => {
+      if (u !== actual || estado !== 'sonando') return;
+      const voz = motor();
+      if (voz?.paused || (voz?.speaking === false && !voz.pending)) return interrumpir();
+      // Si la voz ya indicaba cada palabra, comprobar que realmente sigue
+      // avanzando al regresar aunque el sistema aún diga que está hablando.
+      if (!fuera && anterior >= 2 && palabras === anterior) {
+        revision = window.setTimeout(() => {
+          if (actual === u && palabras === anterior && !fuera) interrumpir();
+        }, 3000);
+      }
+    }, 250);
+  }
+
+  function observar() {
+    const salir = () => {
+      fuera = true;
+      sincronizar();
+    };
+    const volver = () => {
+      if (document.hidden) return;
+      fuera = false;
+      sincronizar();
+    };
+    const visibilidad = () => document.hidden ? salir() : volver();
+    document.addEventListener('visibilitychange', visibilidad);
+    window.addEventListener('pagehide', salir);
+    window.addEventListener('pageshow', volver);
+    window.addEventListener('focus', volver);
+    return () => {
+      document.removeEventListener('visibilitychange', visibilidad);
+      window.removeEventListener('pagehide', salir);
+      window.removeEventListener('pageshow', volver);
+      window.removeEventListener('focus', volver);
+      clearTimeout(revision);
+    };
   }
 
   function frase(texto: string, propia: boolean) {
@@ -72,6 +131,7 @@ export function crearLector(o: Opciones) {
     avisar();
     const u = frase(f.texto, !reintento);
     actual = u;
+    palabras = 0;
     let empezada = false;
     const vigente = () => actual === u;
     const inicio = () => {
@@ -80,10 +140,19 @@ export function crearLector(o: Opciones) {
       clearTimeout(vigilante);
     };
     u.onstart = inicio;
-    u.onboundary = inicio;
+    u.onboundary = (e) => {
+      if (!vigente()) return;
+      if (e.name === 'word') palabras++;
+      inicio();
+    };
+    u.onpause = () => {
+      if (vigente()) interrumpir();
+    };
     u.onend = () => {
       if (!vigente()) return;
+      if (motor()?.paused) return interrumpir();
       clearTimeout(vigilante);
+      clearTimeout(revision);
       actual = null;
       pos++;
       // Dejar que el motor libere la frase antes de la siguiente.
@@ -91,6 +160,7 @@ export function crearLector(o: Opciones) {
     };
     u.onerror = (e) => {
       if (!vigente()) return;
+      if (e.error === 'interrupted' || e.error === 'canceled') return interrumpir();
       fallo(e.error, empezada, reintento);
     };
     // Si en 3,5 s no ha empezado, se reintenta con la voz del teléfono.
@@ -106,6 +176,7 @@ export function crearLector(o: Opciones) {
   }
 
   function fallo(error: string, empezada: boolean, reintento: boolean) {
+    if (fuera || document.hidden || motor()?.paused) return interrumpir();
     soltar();
     if (estado !== 'sonando') return;
     if (!empezada && !reintento && error !== 'not-allowed') {
@@ -133,14 +204,12 @@ export function crearLector(o: Opciones) {
   }
 
   function pausar() {
-    if (estado === 'sonando') {
-      estado = 'pausa';
-      soltar(); // al reanudar, la frase se repite desde su principio
-    } else if (estado === 'pausa') {
+    if (estado === 'sonando') return interrumpir();
+    if (estado === 'pausa') {
+      soltar();
       estado = 'sonando';
-      decir();
+      decir(); // Se retoma la frase interrumpida desde su principio.
     }
-    avisar();
   }
 
   function mover(n: -1 | 1) {
@@ -182,5 +251,5 @@ export function crearLector(o: Opciones) {
     }
   }
 
-  return { empezar, pausar, mover, parar, probar, estado: () => estado };
+  return { empezar, pausar, mover, parar, probar, observar, estado: () => estado };
 }

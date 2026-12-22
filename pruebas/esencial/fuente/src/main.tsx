@@ -159,6 +159,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
       }),
     [],
   );
+  useEffect(() => motor.observar(), [motor]);
   const servicio = useMemo(
     () =>
       copias((datos: Archivo) => {
