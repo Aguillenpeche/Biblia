@@ -17,6 +17,7 @@ import './copias.css';
 import './movil.css';
 import './explorar.css';
 import './esencial.css';
+import './borde-ios.js';
 import { AjustesLectura, BotonAa } from './menus/Menus';
 import { useAjusteMenus } from './menus/Desenfoque';
 import { Indicador, usePaso, type Paso } from './menus/Transiciones';

@@ -19,10 +19,15 @@ html.noche {
   --tint:#39304e; --app:#c7acff; --app-2:#ceb9fd; --cielo:#282032;
   --violeta:#593c896b; --rosa:#6229613d; --line:#383640; --line2:#2b2932;
 }
-html {background:var(--cielo)}
-body {background:var(--paper); padding-bottom:calc(96px + var(--relleno)); isolation:isolate}
+/* Mantener el color superior también entre la retirada del diálogo y la cabecera. */
+html,body {background:var(--cielo)}
+body {padding-bottom:calc(96px + var(--relleno)); isolation:isolate}
 body:has(.reproductor) {padding-bottom:calc(168px + var(--relleno))}
-body::before {content:'';position:fixed;inset:0 0 auto;height:calc(430px + var(--top));z-index:-1;pointer-events:none;background:var(--luz)}
+body::before {
+  content:'';position:fixed;inset:var(--em-desfase, 0px) 0 0;z-index:-1;pointer-events:none;
+  background:var(--luz),linear-gradient(var(--paper),var(--paper)) var(--cielo);
+  background-repeat:no-repeat;
+}
 html:has(main:not([data-vista="inicio"])) {
   --luz:linear-gradient(var(--cielo) calc(var(--top) + 4px),transparent calc(var(--top) + 242px));
 }
@@ -31,7 +36,7 @@ html,body,textarea,.modal-content {scrollbar-width:none}
 ::-webkit-scrollbar {width:0;height:0;display:none}
 main {max-width:668px}
 .bar {
-  background:var(--luz),linear-gradient(var(--paper),var(--paper));box-shadow:none;
+  background:var(--luz),linear-gradient(var(--paper),var(--paper)) var(--cielo);box-shadow:none;
   padding-inline:max(calc(var(--edge) - 9px),calc((100vw - 668px)/2 + var(--edge) - 9px));
 }
 .bar .marca {margin-left:6px}

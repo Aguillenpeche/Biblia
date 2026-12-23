@@ -50,15 +50,17 @@
   background: transparent;
   animation: none;
 }
-/* En modo instalado, mantener el color superior también en la capa del diálogo. */
-.color-estado-dialogo { display: none; }
+/* El indicador de la página permanece al cerrar la ventana en la app instalada. */
+.color-estado-dialogo, #color-estado { display: none; }
 @supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
   @media (display-mode: standalone) {
+    #color-estado,
     :root[data-em-desenfoque] dialog[open] > .color-estado-dialogo {
       display: block;
       position: fixed;
       inset: var(--em-desfase, 0px) 0 auto;
       height: 12px;
+      z-index: 42; /* Por encima del filtro también durante el cierre. */
       pointer-events: none;
       background-color: var(--cielo);
       -webkit-background-clip: text;
