@@ -1,0 +1,68 @@
+/* El diálogo y los controles fijos quedan fuera del capítulo. No filtrar #root. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-em-desenfoque] #root > :is(header, main, nav, .reproductor, .aviso, .salir-lectura) {
+    transition: filter 160ms ease-out;
+  }
+}
+:root[data-em-desenfoque]:has(dialog[open]) #root > :is(header, main, nav, .reproductor, .aviso, .salir-lectura) {
+  filter: var(--em-filtro-pagina, blur(8px));
+}
+/* El color se funde con el borde de la cabecera en los cuatro temas.
+   La hora y la batería pertenecen a la barra del sistema. */
+:root[data-em-desenfoque] #root::before {
+  content: '';
+  position: fixed;
+  inset: var(--em-desfase, 0px) 0 auto;
+  height: calc(var(--top) + 17px);
+  z-index: 41;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--cielo) calc(var(--top) + 3px), transparent calc(var(--top) + 17px));
+  visibility: hidden;
+  opacity: 0;
+}
+:root[data-em-desenfoque]:has(dialog[open]) #root::before {
+  visibility: visible;
+  opacity: 1;
+}
+/* En iOS, filtrar los controles ya pintados en una sola capa. La misma
+   superficie cubre la cabecera y el pie, siempre debajo del diálogo. */
+@supports (-webkit-touch-callout: none) and ((-webkit-backdrop-filter: blur(8px)) or (backdrop-filter: blur(8px))) {
+  :root[data-em-desenfoque] {
+    --em-filtro-pagina: none;
+  }
+  :root[data-em-desenfoque] #root > main button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  :root[data-em-desenfoque] #root::before {
+    bottom: 0;
+    height: auto;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-em-desenfoque] #root::before {
+      transition: opacity 160ms ease-out, visibility 160ms;
+    }
+  }
+}
+:root[data-em-desenfoque] dialog[open]::backdrop {
+  background: transparent;
+  animation: none;
+}
+/* En modo instalado, mantener el color superior también en la capa del diálogo. */
+.color-estado-dialogo { display: none; }
+@supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
+  @media (display-mode: standalone) {
+    :root[data-em-desenfoque] dialog[open] > .color-estado-dialogo {
+      display: block;
+      position: fixed;
+      inset: var(--em-desfase, 0px) 0 auto;
+      height: 12px;
+      pointer-events: none;
+      background-color: var(--cielo);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+  }
+}

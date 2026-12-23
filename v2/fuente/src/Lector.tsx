@@ -1,5 +1,6 @@
 import { parrafosDeLectura } from './parrafos';
 import { useState, useLayoutEffect, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   capitulo,
   capituloDisponible,
@@ -399,7 +400,8 @@ export function Lector({
               );
             })}
           </div>
-          {elegido && (
+          {/* Fuera de main para que el filtro de fondo no alcance el editor. */}
+          {elegido && createPortal(
             <Editor
               punto={{ b, c }}
               enParalelo={!!consulta?.relato}
@@ -412,7 +414,8 @@ export function Lector({
               cerrar={() => elegir(null)}
               escuchar={escuchar}
               guardar={guardar}
-            />
+            />,
+            document.getElementById('root')!,
           )}
         </>
       )}
@@ -444,10 +447,12 @@ export function Lector({
         )}
       </nav>}
       <Creditos />
-      {pantalla && (
+      {/* El filtro de main no debe cambiar la referencia del botón fijo. */}
+      {pantalla && createPortal(
         <button className="salir-lectura circulo" onClick={ampliar} aria-label="Salir de pantalla completa">
           <Ico n="reducir" />
-        </button>
+        </button>,
+        document.getElementById('root')!,
       )}
     </article>
   );

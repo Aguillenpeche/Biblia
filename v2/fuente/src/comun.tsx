@@ -116,6 +116,7 @@ export function Ventana({
         if (e.target === ref.current && !bloqueada) cerrar();
       }}
     >
+      <span className="color-estado-dialogo" aria-hidden="true" />
       <div className="hoja">
         <div className="titulo-hoja">
           <h2 id={id}>{titulo}</h2>

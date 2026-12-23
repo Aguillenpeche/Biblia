@@ -113,7 +113,7 @@ export function tomar<T>(k: string, def: T): T {
     return def;
   }
 }
-export function guardar(k: keyof Archivo, v: unknown) {
+export function guardar(k: keyof Archivo | 'desenfoqueMenus', v: unknown) {
   try {
     localStorage.setItem('biblia:v2:' + k, JSON.stringify(v));
     return true;

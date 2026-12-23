@@ -18,6 +18,7 @@ import './movil.css';
 import './explorar.css';
 import './esencial.css';
 import { AjustesLectura, BotonAa } from './menus/Menus';
+import { useAjusteMenus } from './menus/Desenfoque';
 import { Indicador, usePaso, type Paso } from './menus/Transiciones';
 import { Inicio, nombreLibro } from './Inicio';
 import { AjustesPortada, JesusMeHabla, Paralelos } from './Explorar';
@@ -130,6 +131,7 @@ function App() {
 type Panel = 'aa' | 'voz' | 'copias' | null;
 function Biblia({ libros }: { libros: Libro[] }) {
   const [ruta, navegar] = useState(leerRuta);
+  const ajusteMenus = useAjusteMenus();
   const contenido = useRef<HTMLElement>(null);
   const intencion = useRef<{ hash: string; paso: Paso } | null>(null);
   function indicarPaso(enlace: HTMLAnchorElement, paso: Paso) {
@@ -412,6 +414,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
         {ruta.v==='inicio' && <Inicio libros={libros} aj={aj} ultimo={ultimo} marcas={marcas} alternar={alternar} escuchar={escucharEnInicio}/>}
         {ruta.v==='ajustes' && <AjustesLectura letra={()=>abrir('aa')} voz={()=>abrir('voz')}
           copias={()=>abrir('copias')} actualizar={actualizar} version={version}>
+          {ajusteMenus}
           <AjustesPortada opciones={aj.portada} cambiar={(portada) => cambiar({ portada })} />
         </AjustesLectura>}
         {ruta.v === 'jesus' && <JesusMeHabla tema={ruta.tema} />}

@@ -44,6 +44,7 @@ export function Hoja({ titulo, cerrar, children }: { titulo: string; cerrar: Acc
   return <dialog className="em-menu em-hoja" ref={ref} aria-labelledby={id}
     onCancel={e => { e.preventDefault(); cerrar(); }}
     onClick={e => { if (e.target === e.currentTarget) cerrar(); }}>
+    <span className="color-estado-dialogo" aria-hidden="true"/>
     <div className="em-superficie">
       <div className="em-titulo">
         <h2 id={id} tabIndex={-1}>{titulo}</h2>
