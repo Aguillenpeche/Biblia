@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
 import { Ventana, Ico } from './comun';
-import { colores, type Pasaje, type Punto } from './archivo';
+import { type Pasaje, type Punto, type Rango } from './archivo';
 import { referencia, link } from './rutas';
 import { comparar } from './itinerarios';
 import { listaLibros } from './datos';
+import { PaletaSubrayado } from './PaletaSubrayado';
 
 export type Verso = { id: string; texto: string; etiqueta: string };
 export type Edicion = { primero: string; ultimo: string };
@@ -17,8 +18,12 @@ type Props = {
   cerrar: () => void;
   escuchar: (id: string) => void;
   guardar: (p: Pasaje) => boolean;
+  colorDelTramo: (rango: Rango) => string;
+  subrayar: (rango: Rango, color: string) => boolean;
 };
-export function Editor({ punto, enParalelo, versos, inicios, seleccion, pasajes, cerrar, escuchar, guardar }: Props) {
+export function Editor({
+  punto, enParalelo, versos, inicios, seleccion, pasajes, cerrar, escuchar, guardar, colorDelTramo, subrayar,
+}: Props) {
   const { b, c } = punto;
   const [de, desde] = useState(seleccion.primero),
     [hasta, final] = useState(seleccion.ultimo);
@@ -26,7 +31,7 @@ export function Editor({ punto, enParalelo, versos, inicios, seleccion, pasajes,
     [msg, informar] = useState(''),
     [aviso, avisar] = useState(false);
   const actual = (de: string, hasta: string): Pasaje =>
-    pasajes.find((p) => p.de === de && p.hasta === hasta) ?? {
+    pasajes.find((p) => !p.fragmento && p.de === de && p.hasta === hasta) ?? {
       b,
       c,
       de,
@@ -148,6 +153,14 @@ export function Editor({ punto, enParalelo, versos, inicios, seleccion, pasajes,
               .map((v) => v.texto)
               .join(' ')}
           </blockquote>
+          <PaletaSubrayado
+            tono={colorDelTramo({ de, hasta })}
+            aplicar={(color) => {
+              const bien = subrayar({ de, hasta }, color);
+              informar(bien ? (color ? 'Subrayado en ' + color.toLowerCase() : 'Subrayado quitado')
+                : 'No se pudo guardar el subrayado.');
+            }}
+          />
           <button
             className="principal"
             onClick={() => {
@@ -190,22 +203,6 @@ export function Editor({ punto, enParalelo, versos, inicios, seleccion, pasajes,
               onFocus={(e) => e.target.select()}
             />
           )}
-          <div className="paleta" role="group" aria-label="Subrayar pasaje">
-            {[...colores, ''].map((color) => (
-              <button
-                type="button"
-                key={color}
-                data-tono={color}
-                aria-pressed={!!color && p.color === color}
-                aria-label={color ? 'Subrayar en ' + color.toLowerCase() : 'Quitar subrayado'}
-                onClick={() =>
-                  aplicar({ color }, color ? 'Subrayado en ' + color.toLowerCase() : 'Subrayado quitado')
-                }
-              >
-                {!color ? <Ico n="cerrar" /> : p.color === color ? <Ico n="visto" /> : null}
-              </button>
-            ))}
-          </div>
           {verNota ? (
             <div className="mi-nota">
               <label>

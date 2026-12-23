@@ -1,6 +1,6 @@
 // Cada fragmento conserva el número original y el identificador de sus notas.
 // Solo se reúnen los renglones del mismo versículo en la vista justificada.
-type Segmento = { v: string; numero: string; texto: string };
+export type Segmento = { v: string; numero: string; texto: string; inicio: number; separado?: boolean };
 type Parte = { tipo: string; titulo: string; segmentos: Segmento[] };
 
 export function parrafosDeLectura(bloques: Parte[]): Parte[] {
@@ -21,10 +21,14 @@ export function parrafosDeLectura(bloques: Parte[]): Parte[] {
       continue;
     }
     // Trabajar en una copia para poder volver a la disposición original con Aa.
-    anterior.segmentos[anterior.segmentos.length - 1] = {
-      ...ultimo, texto: ultimo.texto.trimEnd() + ' ' + inicio.texto.trimStart(),
-    };
-    anterior.segmentos.push(...bloque.segmentos.slice(1));
+    const texto = inicio.texto.trimStart();
+    anterior.segmentos[anterior.segmentos.length - 1] = { ...ultimo, texto: ultimo.texto.trimEnd() };
+    anterior.segmentos.push({
+      ...inicio,
+      texto,
+      inicio: inicio.inicio + inicio.texto.length - texto.length,
+      separado: true,
+    }, ...bloque.segmentos.slice(1));
   }
   return salida;
 }

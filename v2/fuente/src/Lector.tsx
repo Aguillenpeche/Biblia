@@ -1,5 +1,5 @@
-import { parrafosDeLectura } from './parrafos';
-import { useState, useLayoutEffect, useEffect, useMemo, useRef } from 'react';
+import { parrafosDeLectura, type Segmento } from './parrafos';
+import { Fragment, useState, useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   capitulo,
@@ -12,10 +12,12 @@ import {
   versiculos,
   type Capitulo,
 } from './datos';
-import { type Pasaje, type Ultimo, igual } from './archivo';
+import { type Pasaje, type Ultimo, type Rango, igual } from './archivo';
 import { link, type Destino } from './rutas';
 import { Creditos, Ico } from './comun';
 import { Editor, type Verso, type Edicion } from './Pasaje';
+import { SubrayarSeleccion } from './PaletaSubrayado';
+import { colorDelRango, editarSubrayado, indiceDeSubrayado, tonosDelCapitulo, trozosDeTexto } from './subrayados';
 import { comparar, evangelistas, referenciaBreve } from './itinerarios';
 import type { crearLector, EstadoVoz } from './voz';
 
@@ -26,6 +28,7 @@ type Props = {
   voz: { estado: EstadoVoz; bloque: number };
   pasajes: Pasaje[];
   guardar: (p: Pasaje) => boolean;
+  actualizarPasajes: (cambiar: (pasajes: Pasaje[]) => Pasaje[], mensaje?: string) => boolean;
   posicion: (d: Ultimo) => void;
   ultimo: Ultimo | null;
   pantalla: boolean;
@@ -36,29 +39,36 @@ type Props = {
 export function preparar(cap: Capitulo) {
   const versos: Verso[] = versiculos(cap).map(([, s, texto]) => ({ id: idVerso(s), texto, etiqueta: s }));
   const locucion: { id: string; texto: string }[] = [];
+  const textos = new Map<string, string>();
   let actual = '';
   const partes = cap.map(([tipo, contenido]) => {
     if (typeof contenido === 'string') {
       locucion.push({ id: '', texto: contenido });
       return { tipo, titulo: contenido, segmentos: [] };
     }
-    const segmentos: { v: string; numero: string; texto: string }[] = [];
+    const segmentos: Segmento[] = [];
     for (const t of contenido) {
       if (typeof t !== 'string') {
         actual = idVerso(etiqueta(t));
-        segmentos.push({ v: actual, numero: etiqueta(t), texto: '' });
+        segmentos.push({ v: actual, numero: etiqueta(t), texto: '', inicio: 0 });
         locucion.push({ id: actual, texto: '' });
       } else {
-        if (!segmentos.length) segmentos.push({ v: actual, numero: '', texto: '' });
+        if (!segmentos.length) segmentos.push({ v: actual, numero: '', texto: '', inicio: 0 });
         segmentos[segmentos.length - 1].texto += t;
         if (!locucion.length || locucion.at(-1)?.id !== actual) locucion.push({ id: actual, texto: '' });
         const f = locucion[locucion.length - 1];
         f.texto += (f.texto ? ' ' : '') + t;
       }
     }
+    for (const segmento of segmentos) {
+      if (!segmento.v) continue;
+      const previo = textos.get(segmento.v) ?? '';
+      segmento.inicio = previo.length;
+      textos.set(segmento.v, previo + segmento.texto);
+    }
     return { tipo, segmentos, titulo: '' };
   });
-  return { partes, versos, locucion: locucion.filter((t) => t.texto.trim()) };
+  return { partes, versos, textos, locucion: locucion.filter((t) => t.texto.trim()) };
 }
 // Seleccionar los tramos del pasaje en su orden original, incluidas las continuaciones
 // de un versículo que ocupan más de un párrafo.
@@ -72,7 +82,7 @@ function prepararLectura(cap: Capitulo, consulta: Destino['consulta']) {
     ...parte, segmentos: parte.segmentos.filter(({ v }) => dentro.has(v)),
   })).filter((parte) => parte.segmentos.length > 0);
   // El índice completo permite recuperar una nota que termine más allá de la cita.
-  return { versos: todo.versos, partes, locucion: todo.locucion.filter(({ id }) => dentro.has(id)) };
+  return { ...todo, partes, locucion: todo.locucion.filter(({ id }) => dentro.has(id)) };
 }
 
 const encontrar = (v: string) => document.getElementById('v-' + v);
@@ -86,6 +96,7 @@ export function Lector({
   voz,
   pasajes,
   guardar,
+  actualizarPasajes,
   posicion,
   ultimo,
   pantalla,
@@ -101,6 +112,7 @@ export function Lector({
     [intento, intentar] = useState(0);
   const [elegido, elegir] = useState<Edicion | null>(null);
   const [enfocado, foco] = useState(false);
+  const lectura = useRef<HTMLDivElement>(null);
   const previo = useRef(pantalla);
   useLayoutEffect(() => {
     if (previo.current !== pantalla) {
@@ -116,8 +128,27 @@ export function Lector({
   const anterior = useRef(ultimo),
     pos = useRef(posicion);
   pos.current = posicion;
-  const { versos, partes: bloques, locucion } = useMemo(() => prepararLectura(cap || [], consulta), [cap, consulta]);
+  const { versos, partes: bloques, locucion, textos } = useMemo(() => prepararLectura(cap || [], consulta), [cap, consulta]);
   const partes = useMemo(() => justificado ? parrafosDeLectura(bloques) : bloques, [bloques, justificado]);
+  const indice = useMemo(() => indiceDeSubrayado(textos), [textos]);
+  const tonos = useMemo(() => tonosDelCapitulo(indice, pasajes), [indice, pasajes]);
+  const colorDelTramo = (rango: Rango) => colorDelRango(indice, tonos, rango);
+  function subrayar(rango: Rango, color: string, mensaje?: string) {
+    return actualizarPasajes((todos) => editarSubrayado(todos, { b, c }, indice, rango, color), mensaje);
+  }
+  function palabras(v: string, texto: string, inicio: number) {
+    if (!texto || !v) return texto;
+    const verso = indice.get(v);
+    return (
+      <span data-verso={v} data-inicio={inicio}>
+        {verso && tonos.length
+          ? trozosDeTexto(texto, verso.inicio + inicio, tonos).map((parte, i) =>
+              parte.color ? <span className="subrayada" data-tono={parte.color} key={i}>{parte.texto}</span>
+                : <Fragment key={i}>{parte.texto}</Fragment>)
+          : texto}
+      </span>
+    );
+  }
   const ant = c > primerCap(l) ? { b, c: c - 1 } : b > 0 ? { b: b - 1, c: libros[b - 1].c } : null;
   const sig =
     c < l.c ? { b, c: c + 1 } : b < libros.length - 1 ? { b: b + 1, c: primerCap(libros[b + 1]) } : null;
@@ -133,7 +164,8 @@ export function Lector({
     continuar && anterior.current && igual(destino, anterior.current) ? anterior.current : null;
   const abrir = (id: string) => {
     if (!id || !textoVisible()) return;
-    const exacto = pasajes.find((p) => p.de === id && p.hasta === id) || pasajes.find((p) => p.de === id);
+    const anotados = pasajes.filter((p) => !p.fragmento && p.de === id && (p.nota || p.favorito));
+    const exacto = anotados.find((p) => p.hasta === id) ?? anotados[0];
     elegir(
       !consulta && valido && id === ver && hasta
         ? { primero: id, ultimo: hasta }
@@ -276,12 +308,8 @@ export function Lector({
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       });
   }, [lee, consulta]);
-  const resaltados = new Map<string, Pasaje>();
-  for (const p of [...pasajes].reverse()) {
-    const i = ids.indexOf(p.de),
-      j = ids.indexOf(p.hasta);
-    if (i >= 0 && j >= i) for (let k = i; k <= j; k++) resaltados.set(ids[k], p);
-  }
+  const notas = new Set(pasajes.filter((p) => p.nota).map((p) => p.de));
+  const favoritos = new Set(pasajes.filter((p) => p.favorito).map((p) => p.de));
   const seleccionado = elegido
     ? ids.slice(ids.indexOf(elegido.primero), ids.indexOf(elegido.ultimo) + 1)
     : [];
@@ -338,8 +366,8 @@ export function Lector({
               No se encuentra ese versículo en este capítulo.
             </p>
           )}
-          <p className="pista">Toca un versículo para escucharlo, guardarlo o añadir una nota.</p>
-          <div className="texto">
+          <p className="pista">Mantén pulsado el texto y selecciona lo que quieras subrayar.</p>
+          <div className="texto" ref={lectura}>
             {partes.map(({ tipo, titulo, segmentos }, i) => {
               if (i===seccion && (tipo==='T'||tipo==='t'))
                 return <h3 key={i} className="seccion-elegida"><small>{numeroCap}</small>{titulo}</h3>;
@@ -353,17 +381,17 @@ export function Lector({
                 );
               return (
                 <p key={i} className={tipo === 'p' ? 'pr' : tipo === 'l' ? 'ln' : 'ln sg'}>
-                  {segmentos.map(({ v, numero, texto }, j) => {
-                    const p = resaltados.get(v);
+                  {segmentos.map(({ v, numero, texto, inicio, separado }, j) => {
+                    const nota = notas.has(v), favorito = favoritos.has(v);
                     const primera = numero ? texto.match(/^\s*\S+/)?.[0] ?? '' : '';
                     const sel = seleccionado.includes(v) || (enfocado && destacados.includes(v));
                     return (
                       <span
                         key={j}
                         className={'tramo' + (lee && lee === v ? ' hablando' : sel ? ' destino' : '')}
-                        data-tono={p?.color}
                         onClick={() => abrir(v)}
                       >
+                        {separado && ' '}
                         {numero && (
                           <span className="inicio-versiculo">
                           <sup
@@ -371,15 +399,15 @@ export function Lector({
                             role="button"
                             className={
                               'v' +
-                              (p?.favorito && p.de === v ? ' marcado' : '') +
-                              (p?.nota && p.de === v ? ' anotado' : '')
+                              (favorito ? ' marcado' : '') +
+                              (nota ? ' anotado' : '')
                             }
                             tabIndex={0}
                             aria-label={
                               'Versículo ' +
                               numero +
-                              (p?.nota ? ', con nota' : '') +
-                              (p?.favorito ? ', guardado' : '')
+                              (nota ? ', con nota' : '') +
+                              (favorito ? ', guardado' : '')
                             }
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
@@ -389,10 +417,10 @@ export function Lector({
                             }}
                           >
                             {numero}
-                          </sup>{primera}
+                          </sup>{palabras(v, primera, inicio)}
                           </span>
                         )}
-                        {texto.slice(primera.length)}
+                        {palabras(v, texto.slice(primera.length), inicio + primera.length)}
                       </span>
                     );
                   })}
@@ -400,6 +428,14 @@ export function Lector({
               );
             })}
           </div>
+          {!elegido && createPortal(
+            <SubrayarSeleccion
+              lectura={lectura}
+              colorDelTramo={colorDelTramo}
+              subrayar={(rango, color) => subrayar(rango, color, color ? 'Subrayado guardado' : 'Subrayado quitado')}
+            />,
+            document.getElementById('root')!,
+          )}
           {/* Fuera de main para que el filtro de fondo no alcance el editor. */}
           {elegido && createPortal(
             <Editor
@@ -414,6 +450,8 @@ export function Lector({
               cerrar={() => elegir(null)}
               escuchar={escuchar}
               guardar={guardar}
+              colorDelTramo={colorDelTramo}
+              subrayar={subrayar}
             />,
             document.getElementById('root')!,
           )}

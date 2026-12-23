@@ -114,8 +114,8 @@ export function Guardados({
         <Ico n="marca" />
         <p>Aún no hay guardados.</p>
         <p className="intro">
-          Toca un versículo para guardarlo, subrayarlo o añadir tu nota. El marcador de arriba guarda el
-          capítulo completo.
+          Selecciona texto para subrayarlo. Toca un versículo para guardarlo o añadir una nota.
+          El marcador de arriba guarda el capítulo completo.
         </p>
       </div>
     );
@@ -135,7 +135,7 @@ export function Guardados({
           <div className="list">
             {lista.map((p) => (
               <a
-                key={[p.b, p.c, p.de, p.hasta].join('-')}
+                key={[p.b, p.c, p.de, p.hasta, p.fragmento?.inicio, p.fragmento?.fin, p.t].join('-')}
                 className="row"
                 href={link({ ...p, ver: p.de, hasta: p.hasta })}
               >

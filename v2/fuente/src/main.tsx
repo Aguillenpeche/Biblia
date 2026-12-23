@@ -317,13 +317,25 @@ function Biblia({ libros }: { libros: Libro[] }) {
       avisar(guardada ? 'Marcador quitado' : 'Capítulo guardado');
     }
   }
-  function guardarPasaje(p: Pasaje) {
-    const otros = pasajes.filter((x) => !misma(x, p));
-    const nuevos = p.nota || p.favorito || p.color ? [p, ...otros] : otros;
+  function actualizarPasajes(cambiar: (pasajes: Pasaje[]) => Pasaje[], mensaje?: string) {
+    const actuales = tomar<Pasaje[]>('pasajes', pasajes);
+    const nuevos = cambiar(actuales);
+    if (nuevos === actuales) return false;
     if (!escribir('pasajes', nuevos)) return false;
     ponerPasajes(nuevos);
     servicio.automatica();
+    if (mensaje) avisar(mensaje);
     return true;
+  }
+  function guardarPasaje(p: Pasaje) {
+    return actualizarPasajes((actuales) => {
+      const existente = actuales.find((x) => misma(x, p));
+      if (existente?.color) {
+        return actuales.map((x) => x === existente ? { ...p, color: existente.color } : x);
+      }
+      const otros = actuales.filter((x) => !misma(x, p));
+      return p.nota || p.favorito ? [{ ...p, color: '' }, ...otros] : otros;
+    });
   }
   const seleccionado = esCap && marcas.some((m) => igual(m, ruta));
   const titulo = esCap
@@ -432,6 +444,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
             voz={voz}
             pasajes={pasajes.filter((p) => igual(ruta, p))}
             guardar={guardarPasaje}
+            actualizarPasajes={actualizarPasajes}
             posicion={posicion}
             ultimo={ultimo}
             pantalla={abierta}

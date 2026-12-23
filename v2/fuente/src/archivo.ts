@@ -42,10 +42,13 @@ export const escala = (a: Ajustes) => a.escala ?? [0.9, 1, 1.12, 1.26][a.letra] 
 export type Punto = { b: number; c: number };
 export type Marca = Punto & { t: number };
 export type Ultimo = Punto & { v?: string; y?: number };
-export type Pasaje = Marca & { de: string; hasta: string; nota: string; color: string; favorito: boolean };
+export type Rango = { de: string; hasta: string; fragmento?: { inicio: number; fin: number } };
+export type Pasaje = Marca & Rango & { nota: string; color: string; favorito: boolean };
 export const colores = ['Oro', 'Verde', 'Cielo', 'Rosa', 'Lavanda'];
 export const igual = (a: Punto, b: Punto) => a.b === b.b && a.c === b.c;
-export const misma = (a: Pasaje, b: Pasaje) => igual(a, b) && a.de === b.de && a.hasta === b.hasta;
+export const misma = (a: Pasaje, b: Pasaje) =>
+  igual(a, b) && a.de === b.de && a.hasta === b.hasta &&
+  a.fragmento?.inicio === b.fragmento?.inicio && a.fragmento?.fin === b.fragmento?.fin;
 export type Archivo = { ajustes: Ajustes; guardados: Marca[]; pasajes: Pasaje[]; ultimo: Ultimo | null };
 export const patron = /^\d{1,4}[a-z]{0,2}$/;
 export function punto(p: Punto) {
@@ -92,7 +95,7 @@ export function validar(d: Archivo): Archivo {
     ajustes: { portada: { porHora: portada.porHora, especiales: portada.especiales, ocultas: portada.ocultas }, fondo, letra, escala: size, amplio, linea, justificado, voz, velocidad, testamento },
     guardados: guardados.map(marca),
     pasajes: pasajes.map((p) => {
-      const { de, hasta, nota, color, favorito } = p;
+      const { de, hasta, nota, color, favorito, fragmento } = p;
       comprobar(
         ver(de) &&
           ver(hasta) &&
@@ -101,7 +104,15 @@ export function validar(d: Archivo): Archivo {
           (color === '' || colores.includes(color)) &&
           typeof favorito === 'boolean',
       );
-      return { ...marca(p), de, hasta, nota, color, favorito };
+      if (fragmento !== undefined) {
+        comprobar(!!fragmento && Number.isSafeInteger(fragmento.inicio) &&
+          Number.isSafeInteger(fragmento.fin) && fragmento.inicio >= 0 &&
+          fragmento.fin > 0 && (de !== hasta || fragmento.fin > fragmento.inicio));
+      }
+      return {
+        ...marca(p), de, hasta, nota, color, favorito,
+        ...(fragmento && { fragmento: { inicio: fragmento.inicio, fin: fragmento.fin } }),
+      };
     }),
     ultimo: u && { b: u.b, c: u.c, v: u.v, y: u.y },
   };

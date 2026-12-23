@@ -510,8 +510,11 @@ button.row {
 [data-tono='Lavanda'] {
   --tono: #b199ef;
 }
-.tramo[data-tono]:not([data-tono='']) {
-  background-image: linear-gradient(transparent 77%, var(--tono) 77%, var(--tono) 94%, transparent 94%);
+.texto .subrayada {
+  text-decoration: underline var(--tono);
+  text-decoration-thickness: .10em;
+  text-underline-offset: .15em;
+  text-decoration-skip-ink: none;
 }
 .row .n[data-tono]:not([data-tono='']) {
   box-shadow: inset 0 -4px 0 var(--tono);
@@ -762,6 +765,42 @@ blockquote {
   box-shadow:
     0 0 0 2px var(--paper),
     0 0 0 4px var(--accent);
+}
+.subrayar-seleccion {
+  position: fixed;
+  z-index: 23;
+  left: 50%;
+  bottom: var(--subrayar-pie, calc(86px + var(--relleno)));
+  transform: translateX(-50%);
+  width: min(304px, calc(100vw - 20px));
+  padding: 8px 10px 6px;
+  border: 1px solid var(--line2);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 8px 28px #0003;
+}
+.subrayar-titulo {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 750;
+}
+.subrayar-seleccion .paleta {
+  margin: 0;
+  gap: 0;
+}
+body:has(.reproductor) .subrayar-seleccion {
+  --subrayar-pie: calc(157px + var(--relleno));
+}
+html.inmersiva .subrayar-seleccion {
+  --subrayar-pie: calc(65px + var(--pie));
+  --subrayar-cabecera: var(--top);
+}
+html.inmersiva body:has(.reproductor) .subrayar-seleccion {
+  --subrayar-pie: calc(80px + var(--pie));
+}
+.subrayar-seleccion[data-arriba] {
+  top: calc(var(--subrayar-cabecera, var(--bar)) + 8px);
+  bottom: auto;
 }
 .mensaje {
   margin: 8px 0 2px;
