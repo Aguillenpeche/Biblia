@@ -978,7 +978,6 @@ button:disabled {
     animation: panel 0.17s ease-out;
     transform-origin: top right;
   }
-  main:not([data-em-paso]),
   dialog::backdrop {
     animation: aparecer 0.21s ease-out;
   }
