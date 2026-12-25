@@ -123,8 +123,8 @@ export function Copias({ servicio, contenido }) {
           <span>{seleccion.detalle}</span>
         </div>
         <p>
-          Se sustituirán los guardados, los subrayados, las notas, los ajustes y la última posición
-          de lectura. Antes guardaremos una copia para poder volver atrás.
+          Se restaurarán los cuadernos incluidos en la copia, los guardados, los subrayados, las notas,
+          los ajustes y la última posición de lectura. Antes guardaremos una copia para poder volver atrás.
         </p>
         {estado && <p role="alert">{estado}</p>}
         <button type="button" className="hist-principal" disabled={esperando} onClick={restaurar}>

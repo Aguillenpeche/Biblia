@@ -1,0 +1,131 @@
+.entrada-cuadernos { margin-top: 16px; }
+.cuadernos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-top: 16px;
+}
+.cuadernos .ph { padding: 2px 0 0; }
+.cuadernos .ph h1 { overflow-wrap: anywhere; }
+.cuadernos p, .cita-cuaderno, .estado-cuaderno { margin: 0; }
+:is(.cuadernos, .entrada-cuadernos) .row .ico { width: 20px; height: 20px; }
+:is(.cuadernos, .entrada-cuadernos) .row:focus-visible { outline-offset: -4px; }
+.cuadernos .principal {
+  border-radius: 32px;
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 50px;
+}
+.accion-destructiva { color: var(--app); }
+.formulario-cuaderno {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.campo-cuaderno {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font: 730 15px/1.35 var(--fu);
+}
+.campo-cuaderno :is(input, select, textarea) {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 12px;
+  font: 550 16px/1.45 var(--fu);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+.campo-cuaderno select { max-width: 100%; }
+.campo-cuaderno textarea {
+  height: 132px;
+  max-height: 260px;
+  resize: vertical;
+  overflow-y: auto;
+}
+.campo-cuaderno :is(input, textarea):focus { border-color: var(--app); }
+.cuadernos button:disabled,
+.formulario-cuaderno button:disabled {
+  opacity: .48;
+  cursor: default;
+}
+.cita-cuaderno { color: var(--app); font-weight: 750; }
+.estado-cuaderno { color: var(--soft); overflow-wrap: anywhere; }
+.cuaderno-vacio { color: var(--soft); line-height: 1.65; }
+.pasajes-cuaderno {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+.pasaje-cuaderno {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.pasaje-cuaderno h2 {
+  margin: 0;
+  font: 750 17px/1.35 var(--fu);
+  letter-spacing: -.02em;
+}
+.pasaje-cuaderno h2 a {
+  display: flex;
+  min-height: 44px;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--app);
+}
+.pasaje-cuaderno h2 .ico { flex: none; }
+.pasaje-cuaderno blockquote {
+  margin: 0;
+  border-inline-start: 3px solid var(--app);
+  padding-inline-start: 12px;
+  line-height: var(--tlh);
+  font-size: calc(18px * var(--fs));
+  overflow-wrap: anywhere;
+}
+html.justificado .pasaje-cuaderno blockquote { text-align: justify; }
+.nota-cuaderno { line-height: 1.6; min-width: 0; }
+.nota-cuaderno strong { font-size: .9rem; }
+.nota-cuaderno p {
+  margin-top: 4px;
+  font-size: calc(16px * var(--fs));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.acciones-cuaderno {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.acciones-cuaderno > :is(.principal, .alterno) { margin: 0; min-height: 50px; }
+.acciones-cuaderno > :only-child { grid-column: 1 / -1; }
+
+/* Al editar, el desplazamiento del área visible nunca altera el flujo del formulario. */
+html[data-em-teclado="cuaderno"] { overflow-anchor: none; }
+html[data-em-teclado="cuaderno"] #root::after {
+  content: '';
+  display: block;
+  height: var(--em-inferior);
+  pointer-events: none;
+}
+html[data-teclado-cuaderno] :is(.tabs, .reproductor) { visibility: hidden; }
+:root[data-teclado-cuaderno][data-em-desenfoque]:has(dialog[open]) #root > header { filter: none; }
+:root[data-teclado-cuaderno][data-em-desenfoque] #root::before {
+  top: calc(var(--em-desfase) + var(--em-barra));
+}
+@media (prefers-reduced-motion: no-preference) {
+  main[data-vista="cuadernos"]:has([data-edicion-cuaderno] :focus) { animation: none; }
+}

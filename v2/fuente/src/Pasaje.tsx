@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { Ventana, Ico } from './comun';
-import { type Pasaje, type Punto, type Rango } from './archivo';
+import { type CitaCuaderno, type Pasaje, type Punto, type Rango } from './archivo';
 import { referencia, link } from './rutas';
 import { comparar } from './itinerarios';
 import { listaLibros } from './datos';
@@ -18,11 +18,12 @@ type Props = {
   cerrar: () => void;
   escuchar: (id: string) => void;
   guardar: (p: Pasaje) => boolean;
+  anadirCuaderno: (cita: CitaCuaderno) => void;
   colorDelTramo: (rango: Rango) => string;
   subrayar: (rango: Rango, color: string) => boolean;
 };
 export function Editor({
-  punto, enParalelo, versos, inicios, seleccion, pasajes, cerrar, escuchar, guardar, colorDelTramo, subrayar,
+  punto, enParalelo, versos, inicios, seleccion, pasajes, cerrar, escuchar, guardar, anadirCuaderno, colorDelTramo, subrayar,
 }: Props) {
   const { b, c } = punto;
   const [de, desde] = useState(seleccion.primero),
@@ -44,6 +45,7 @@ export function Editor({
   const [nota, anotar] = useState(actual(de, hasta).nota);
   const a = versos.findIndex((v) => v.id === de),
     z = versos.findIndex((v) => v.id === hasta);
+  const cita = versos.slice(a, z + 1).map((v) => v.texto).join(' ');
   const [verNota, abrir] = useState(!!nota);
   const ref = referencia(listaLibros()[b], c, de, hasta);
   const p = actual(de, hasta);
@@ -74,24 +76,21 @@ export function Editor({
   async function compartir() {
     const url = new URL(link({ b, c, ver: de, hasta }), location.href);
     url.search = '';
-    const cita =
-      versos
-        .slice(a, z + 1)
-        .map((v) => v.texto)
-        .join(' ') +
+    const mensaje =
+      cita +
       '\n\n' +
       ref +
       ' · Sagrada Biblia, Universidad de Navarra (EUNSA)';
     esperar(true);
     try {
       if (navigator.share) {
-        await navigator.share({ title: ref, text: cita, url: url.href });
+        await navigator.share({ title: ref, text: mensaje, url: url.href });
         return;
       }
-      await navigator.clipboard.writeText(cita + '\n' + url.href);
+      await navigator.clipboard.writeText(mensaje + '\n' + url.href);
       informar('Cita y enlace copiados.');
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') copiar(cita + '\n' + url.href);
+      if ((e as Error).name !== 'AbortError') copiar(mensaje + '\n' + url.href);
     } finally {
       esperar(false);
     }
@@ -147,12 +146,7 @@ export function Editor({
               </select>
             </label>
           </div>
-          <blockquote>
-            {versos
-              .slice(a, z + 1)
-              .map((v) => v.texto)
-              .join(' ')}
-          </blockquote>
+          <blockquote>{cita}</blockquote>
           <PaletaSubrayado
             tono={colorDelTramo({ de, hasta })}
             aplicar={(color) => {
@@ -190,6 +184,17 @@ export function Editor({
               Compartir
             </button>
           </div>
+          <button
+            className="alterno"
+            onClick={() => {
+              if (editada && !aplicar({ nota }, '')) return;
+              anadirCuaderno({ b, c, de, hasta, texto: cita, nota });
+              cerrar();
+            }}
+          >
+            <Ico n="tomo" />
+            Añadir al cuaderno
+          </button>
           {paralelo && !editada && (
             <a className="indice-link ver-paralelos" href={'#/paralelos/' + paralelo.id + '/' + sigla}>
               <Ico n="paralelo" />Evangelios en paralelo<Ico n="der" />

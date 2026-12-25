@@ -49,7 +49,19 @@ export const igual = (a: Punto, b: Punto) => a.b === b.b && a.c === b.c;
 export const misma = (a: Pasaje, b: Pasaje) =>
   igual(a, b) && a.de === b.de && a.hasta === b.hasta &&
   a.fragmento?.inicio === b.fragmento?.inicio && a.fragmento?.fin === b.fragmento?.fin;
-export type Archivo = { ajustes: Ajustes; guardados: Marca[]; pasajes: Pasaje[]; ultimo: Ultimo | null };
+export type CitaCuaderno = Punto & { de: string; hasta: string; texto: string; nota: string };
+export type EntradaCuaderno = CitaCuaderno & { id: string };
+export type Cuaderno = { id: string; titulo: string; entradas: EntradaCuaderno[] };
+export const maxTituloCuaderno = 120;
+export const maxNota = 12000;
+export const idCuaderno = /^[a-f0-9-]{36}$/;
+const CLAVE = 'biblia:v2:';
+const APP = 'sagrada-biblia';
+
+export type Archivo = {
+  ajustes: Ajustes; guardados: Marca[]; pasajes: Pasaje[];
+  ultimo: Ultimo | null; cuadernos: Cuaderno[];
+};
 export const patron = /^\d{1,4}[a-z]{0,2}$/;
 export function punto(p: Punto) {
   const l = listaLibros()[p?.b];
@@ -57,6 +69,30 @@ export function punto(p: Punto) {
 }
 function comprobar(ok: boolean) {
   if (!ok) throw new Error('Datos de la Biblia no válidos');
+}
+function validarCuadernos(datos: Cuaderno[]) {
+  comprobar(Array.isArray(datos));
+  const ids = new Set<string>();
+  const comprobarId = (id: string) => {
+    comprobar(typeof id === 'string' && idCuaderno.test(id) && !ids.has(id));
+    ids.add(id);
+  };
+  return datos.map(({ id, titulo, entradas }) => {
+    comprobarId(id);
+    comprobar(typeof titulo === 'string' && !!titulo.trim() && titulo.length <= maxTituloCuaderno);
+    comprobar(Array.isArray(entradas));
+    return {
+      id, titulo: titulo.trim(),
+      entradas: entradas.map(({ id, b, c, de, hasta, texto, nota }: EntradaCuaderno) => {
+        comprobarId(id);
+        comprobar(punto({ b, c }) && typeof de === 'string' && patron.test(de) &&
+          typeof hasta === 'string' && patron.test(hasta) &&
+          typeof texto === 'string' && !!texto.trim() && texto.length <= 100000 &&
+          typeof nota === 'string' && nota.length <= maxNota);
+        return { id, b, c, de, hasta, texto, nota };
+      }),
+    };
+  });
 }
 export function validar(d: Archivo): Archivo {
   const { ajustes: a, guardados, ultimo: u, pasajes } = d;
@@ -115,55 +151,69 @@ export function validar(d: Archivo): Archivo {
       };
     }),
     ultimo: u && { b: u.b, c: u.c, v: u.v, y: u.y },
+    cuadernos: validarCuadernos(d.cuadernos ?? tomar<Cuaderno[]>('cuadernos', [])),
   };
 }
 export function tomar<T>(k: string, def: T): T {
   try {
-    return JSON.parse(localStorage.getItem('biblia:v2:' + k) ?? 'null') ?? def;
+    return JSON.parse(localStorage.getItem(CLAVE + k) ?? 'null') ?? def;
   } catch {
     return def;
   }
 }
-export function guardar(k: keyof Archivo | 'desenfoqueMenus', v: unknown) {
+type BorradorCuaderno = `borradorCuaderno:${string}`;
+export function guardar(k: keyof Archivo | 'desenfoqueMenus' | BorradorCuaderno, v: unknown) {
   try {
-    localStorage.setItem('biblia:v2:' + k, JSON.stringify(v));
+    localStorage.setItem(CLAVE + k, JSON.stringify(v));
     return true;
   } catch {
     return false;
   }
 }
+export function quitarBorradorCuaderno(id: string) {
+  try {
+    const clave = CLAVE + 'borradorCuaderno:' + id;
+    for (const k of Object.keys(localStorage)) {
+      if (k === clave || k.startsWith(clave + '/')) localStorage.removeItem(k);
+    }
+  } catch {
+    // El guardado del cuaderno ya se completó aunque el navegador limite el acceso a borradores.
+  }
+}
 export function leer(): Archivo {
   const datos = (k: string, def: unknown) =>
-    JSON.parse(localStorage.getItem('biblia:v2:' + k) ?? 'null') ?? def;
+    JSON.parse(localStorage.getItem(CLAVE + k) ?? 'null') ?? def;
   return validar({
     ajustes: { ...inicial, ...datos('ajustes', {}) },
     guardados: datos('guardados', []),
     pasajes: datos('pasajes', []),
     ultimo: datos('ultimo', null),
+    cuadernos: datos('cuadernos', []),
   });
 }
 export function copias(aplicado: (d: Archivo) => void) {
   return copiasPersonales({
-    clave: 'biblia:v2:',
+    clave: CLAVE,
     nombre: 'biblia',
     leer,
     validar,
     describir: (d: Archivo) =>
       [
+        d.cuadernos.length + (d.cuadernos.length === 1 ? ' cuaderno' : ' cuadernos'),
         d.guardados.length + ' cap.',
         d.pasajes.length + (d.pasajes.length === 1 ? ' pasaje' : ' pasajes'),
         d.pasajes.filter((p) => p.nota).length +
           (d.pasajes.filter((p) => p.nota).length === 1 ? ' nota' : ' notas'),
       ].join(' · '),
-    exportar: (datos: Archivo, fecha: number) => ({ app: 'sagrada-biblia', formato: 1, fecha, datos }),
+    exportar: (datos: Archivo, fecha: number) => ({ app: APP, formato: 1, fecha, datos }),
     importar: (f: { app: string; formato: number; datos: Archivo; fecha: number }) => {
-      comprobar(f.app === 'sagrada-biblia' && f.formato === 1);
+      comprobar(f.app === APP && f.formato === 1);
       return f;
     },
     aplicar: (d: Archivo) => {
       escribirConjunto(
         localStorage,
-        Object.fromEntries(Object.entries(d).map(([k, v]) => ['biblia:v2:' + k, v])),
+        Object.fromEntries(Object.entries(d).map(([k, v]) => [CLAVE + k, v])),
       );
       aplicado(d);
     },
