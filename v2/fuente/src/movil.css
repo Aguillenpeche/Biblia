@@ -709,6 +709,16 @@ textarea + .alterno {
 .pareja {
   margin-top: 10px;
 }
+[data-dialogo='pasaje'] .modal-content {
+  --separacion-acciones: 16px;
+}
+[data-dialogo='pasaje'] .pareja {
+  gap: var(--separacion-acciones);
+  margin-top: var(--separacion-acciones);
+}
+[data-dialogo='pasaje'] .modal-content > :is(.alterno, .mi-nota, .ver-paralelos) {
+  margin-top: var(--separacion-acciones);
+}
 .pareja [aria-pressed='true'] {
   background: var(--tint);
   border-color: var(--accent);
