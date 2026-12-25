@@ -1,6 +1,6 @@
 # Cuaderno bíblico de pruebas
 
-En **Guardados → Cuadernos** puedes crear un cuaderno. Desde un versículo, elige el rango y pulsa **Añadir al cuaderno**. Dentro de cada cuaderno puedes ordenar los pasajes, guardar tus notas y descargar el PDF.
+En **Guardados → Cuadernos** puedes crear un cuaderno. Desde un versículo, elige el rango y pulsa **Añadir al cuaderno**. Dentro de cada cuaderno puedes ordenar los pasajes, guardar tus notas y descargar el PDF. En **Editar cuaderno** puedes cambiar el nombre o eliminarlo tras confirmar. Los borradores de nombres y notas se conservan en este dispositivo mientras los editas.
 
 El manifiesto, el trabajador de servicio, la caché, los ajustes y las copias pertenecen a esta edición. Los 73 libros se leen de los archivos estáticos de la Biblia. Tras la primera carga con conexión, el trabajador de servicio guarda los textos en la caché del Cuaderno para usarlos sin conexión.
 

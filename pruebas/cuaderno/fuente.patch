@@ -28,21 +28,21 @@ index 72563d5..1e0a479 100644
          document.documentElement.className = f;
          document.querySelector('meta[name=theme-color]').content = f === 'noche' ? '#282032' : f === 'claro' ? '#f8ebed' : '#fbedff';
 diff --git a/v2/fuente/package-lock.json b/v2/fuente/package-lock.json
-index 968e372..2e0137c 100644
+index 968e372..0530856 100644
 --- a/v2/fuente/package-lock.json
 +++ b/v2/fuente/package-lock.json
 @@ -1,14 +1,15 @@
  {
    "name": "biblia-navarra",
 -  "version": "2.0.6",
-+  "version": "2.0.6-cuaderno.1",
++  "version": "2.0.6-cuaderno.2",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "biblia-navarra",
 -      "version": "2.0.6",
-+      "version": "2.0.6-cuaderno.1",
++      "version": "2.0.6-cuaderno.2",
        "dependencies": {
          "@fontsource-variable/manrope": "5.3.2",
 +        "jspdf": "4.2.1",
@@ -372,7 +372,7 @@ index 968e372..2e0137c 100644
        "version": "7.3.8",
        "resolved": "https://registry.npmjs.org/vite/-/vite-7.3.8.tgz",
 diff --git a/v2/fuente/package.json b/v2/fuente/package.json
-index f25dce7..abbee42 100644
+index f25dce7..3f65e0a 100644
 --- a/v2/fuente/package.json
 +++ b/v2/fuente/package.json
 @@ -1,7 +1,7 @@
@@ -380,7 +380,7 @@ index f25dce7..abbee42 100644
    "name": "biblia-navarra",
    "private": true,
 -  "version": "2.0.6",
-+  "version": "2.0.6-cuaderno.1",
++  "version": "2.0.6-cuaderno.2",
    "type": "module",
    "scripts": {
      "dev": "vite",
@@ -643,49 +643,69 @@ index 0000000..7466012
 +}
 diff --git a/v2/fuente/src/Cuadernos.tsx b/v2/fuente/src/Cuadernos.tsx
 new file mode 100644
-index 0000000..062c01e
+index 0000000..0444606
 --- /dev/null
 +++ b/v2/fuente/src/Cuadernos.tsx
-@@ -0,0 +1,247 @@
+@@ -0,0 +1,352 @@
 +import { lazy, Suspense, useState, type FormEvent } from 'react';
 +import { createPortal } from 'react-dom';
 +import { Ico, Ventana } from './comun';
-+import { maxNota, maxTituloCuaderno, type CitaCuaderno, type EntradaCuaderno, type Cuaderno } from './archivo';
++import {
++  guardar, maxNota, maxTituloCuaderno, quitarBorradorCuaderno, tomar,
++  type CitaCuaderno, type Cuaderno, type EntradaCuaderno,
++} from './archivo';
 +import { listaLibros } from './datos';
-+import { link, referencia } from './rutas';
++import { link, referencia, rutaCuaderno, rutaCuadernos, type RutaCuadernos } from './rutas';
++
 +const ExportarPdf = lazy(() => import('./CuadernoPdf'));
 +
 +type Actualizar = (cambio: (actuales: Cuaderno[]) => Cuaderno[]) => boolean;
-+type Props = {
-+  cuadernos: Cuaderno[];
-+  actualizar: Actualizar;
-+  avisar: (mensaje: string) => void;
-+};
++type Acciones = { actualizar: Actualizar; avisar: (mensaje: string) => void };
++type Props = Acciones & { cuadernos: Cuaderno[] };
 +
 +const cantidad = (n: number, singular: string, plural: string) => n + ' ' + (n === 1 ? singular : plural);
 +const mismoTitulo = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 'accent' }) === 0;
 +const mismaCita = (a: CitaCuaderno, b: CitaCuaderno) =>
 +  a.b === b.b && a.c === b.c && a.de === b.de && a.hasta === b.hasta;
 +const citar = (c: CitaCuaderno) => referencia(listaLibros()[c.b], c.c, c.de, c.hasta);
++const errorGuardado = 'No se pudo guardar en el dispositivo. Comprueba el espacio disponible.';
++
++function useBorrador(id: string, inicial: string) {
++  const clave = `borradorCuaderno:${id}` as const;
++  const [texto, escribir] = useState(() => tomar(clave, inicial));
++  function cambiar(valor: string) {
++    escribir(valor);
++    guardar(clave, valor);
++  }
++  return [texto, cambiar] as const;
++}
++
++function FilaCuaderno({ titulo, detalle, destino }: { titulo: string; detalle: string; destino: string }) {
++  return (
++    <a className="row" href={destino}>
++      <span className="n"><Ico n="tomo" /></span>
++      <span className="t">{titulo}<small>{detalle}</small></span>
++      <span className="ch" />
++    </a>
++  );
++}
 +
 +export function AccesoCuadernos({ total }: { total: number }) {
 +  return (
 +    <div className="list entrada-cuadernos">
-+      <a className="row" href="#/cuadernos">
-+        <Ico n="tomo" />
-+        <span className="t">Cuadernos</span>
-+        <span className="m">{cantidad(total, 'cuaderno', 'cuadernos')}</span>
-+        <span className="ch" />
-+      </a>
++      <FilaCuaderno titulo="Cuadernos" detalle={cantidad(total, 'cuaderno', 'cuadernos')} destino={rutaCuadernos} />
 +    </div>
 +  );
 +}
 +
-+function NombreCuaderno({ titulo, escribir }: { titulo: string; escribir: (s: string) => void }) {
++function NombreCuaderno({ titulo, escribir, error }: {
++  titulo: string; escribir: (s: string) => void; error: boolean;
++}) {
 +  return (
 +    <label className="campo-cuaderno">
 +      Nombre del cuaderno
 +      <input value={titulo} maxLength={maxTituloCuaderno} required
++        autoComplete="off" enterKeyHint="done" aria-invalid={error || undefined}
 +        onChange={(e) => escribir(e.target.value)} />
 +    </label>
 +  );
@@ -696,44 +716,46 @@ index 0000000..062c01e
 +  cerrar: () => void;
 +}) {
 +  const [elegido, elegir] = useState(cuadernos[0]?.id ?? '');
-+  const [titulo, titular] = useState('');
++  const [titulo, titular] = useBorrador('nuevo', '');
 +  const [mensaje, informar] = useState('');
 +  const nuevo = !elegido;
 +  function agregar(e: FormEvent<HTMLFormElement>) {
 +    e.preventDefault();
-+    let respuesta = '';
++    const nombre = titulo.trim();
++    if (nuevo && !nombre) return;
++    let problema = '';
++    let repetida = '';
 +    const guardado = actualizar((actuales) => {
 +      const destino = nuevo
-+        ? actuales.find((c) => mismoTitulo(c.titulo, titulo.trim()))
++        ? actuales.find((c) => mismoTitulo(c.titulo, nombre))
 +        : actuales.find((c) => c.id === elegido);
 +      if (nuevo && destino) {
-+        informar('Ya tienes un cuaderno con ese nombre. Puedes seleccionarlo.');
++        problema = 'Ya tienes un cuaderno con ese nombre. Puedes seleccionarlo.';
 +        return actuales;
 +      }
 +      if (!nuevo && !destino) {
-+        informar('Ese cuaderno ya no está disponible. Abre de nuevo esta ventana.');
++        problema = 'Ese cuaderno ya no está disponible. Abre de nuevo esta ventana.';
 +        return actuales;
 +      }
 +      if (destino?.entradas.some((p) => mismaCita(p, cita))) {
-+        respuesta = 'El pasaje ya está en «' + destino.titulo + '».';
++        repetida = 'El pasaje ya está en «' + destino.titulo + '».';
 +        return actuales;
 +      }
 +      const entrada = { ...cita, id: crypto.randomUUID() };
 +      if (destino) {
 +        return actuales.map((c) => c === destino ? { ...c, entradas: [...c.entradas, entrada] } : c);
 +      }
-+      return [...actuales, { id: crypto.randomUUID(), titulo: titulo.trim(), entradas: [entrada] }];
++      return [...actuales, { id: crypto.randomUUID(), titulo: nombre, entradas: [entrada] }];
 +    });
-+    if (guardado) terminar('Pasaje añadido al cuaderno.');
-+    else if (respuesta) terminar(respuesta);
-+  }
-+  function terminar(texto: string) {
-+    cerrar();
-+    avisar(texto);
++    if (guardado || repetida) {
++      if (guardado && nuevo) quitarBorradorCuaderno('nuevo');
++      cerrar();
++      avisar(repetida || 'Pasaje añadido al cuaderno.');
++    } else informar(problema || errorGuardado);
 +  }
 +  return (
 +    <Ventana titulo="Añadir al cuaderno" cerrar={cerrar} tipo="cuaderno">
-+      <form className="formulario-cuaderno" onSubmit={agregar}>
++      <form className="formulario-cuaderno" data-edicion-cuaderno onSubmit={agregar}>
 +        <p className="cita-cuaderno">{citar(cita)}</p>
 +        {!!cuadernos.length && (
 +          <label className="campo-cuaderno">
@@ -744,7 +766,7 @@ index 0000000..062c01e
 +            </select>
 +          </label>
 +        )}
-+        {nuevo && <NombreCuaderno titulo={titulo} escribir={(s) => { titular(s); informar(''); }} />}
++        {nuevo && <NombreCuaderno titulo={titulo} error={!!mensaje} escribir={(s) => { titular(s); informar(''); }} />}
 +        <button className="principal" disabled={nuevo && !titulo.trim()}>
 +          {nuevo ? 'Crear y añadir pasaje' : 'Añadir pasaje'}
 +        </button>
@@ -754,49 +776,108 @@ index 0000000..062c01e
 +  );
 +}
 +
-+export function Cuadernos({ id, cuadernos, actualizar, avisar }: Props & { id?: string }) {
-+  const [titulo, titular] = useState('');
-+  const [mensaje, informar] = useState('');
-+  const cuaderno = cuadernos.find((c) => c.id === id);
-+  function crear(e: FormEvent<HTMLFormElement>) {
-+    e.preventDefault();
-+    const c = { id: crypto.randomUUID(), titulo: titulo.trim(), entradas: [] };
-+    if (!c.titulo) return;
-+    if (actualizar((actuales) => {
-+      if (actuales.some((otro) => mismoTitulo(otro.titulo, c.titulo))) {
-+        informar('Ya tienes un cuaderno con ese nombre.');
-+        return actuales;
-+      }
-+      return [...actuales, c];
-+    })) location.hash = '#/cuadernos/' + c.id;
-+  }
++export function Cuadernos({ ruta, cuadernos, actualizar, avisar }: Props & { ruta: RutaCuadernos }) {
++  const cuaderno = cuadernos.find((c) => c.id === ruta.id);
++  if (ruta.modo === 'nuevo' || (ruta.modo === 'editar' && cuaderno))
++    return <FormularioCuaderno cuaderno={cuaderno} actualizar={actualizar} />;
 +  if (cuaderno) return <Detalle cuaderno={cuaderno} actualizar={actualizar} avisar={avisar} />;
 +  return (
-+    <section className="cuadernos">
-+      <h1>Cuadernos bíblicos</h1>
-+      {id && <p>Este cuaderno no está en este dispositivo.</p>}
-+      {!!cuadernos.length && (
++    <section className="cuadernos" aria-label="Cuadernos bíblicos">
++      <a className="principal" href={rutaCuadernos + '/nuevo'}>Nuevo cuaderno</a>
++      {ruta.id && <p>Este cuaderno no está en este dispositivo.</p>}
++      {cuadernos.length ? (
 +        <div className="list">
-+          {cuadernos.map((c) => (
-+            <a key={c.id} className="row" href={'#/cuadernos/' + c.id}>
-+              <Ico n="tomo" />
-+              <span className="t">{c.titulo}</span>
-+              <span className="m">{cantidad(c.entradas.length, 'pasaje', 'pasajes')}</span>
-+              <span className="ch" />
-+            </a>
-+          ))}
++          {cuadernos.map((c) => <FilaCuaderno key={c.id} titulo={c.titulo}
++            detalle={cantidad(c.entradas.length, 'pasaje', 'pasajes')} destino={rutaCuaderno(c.id)} />)}
 +        </div>
-+      )}
-+      <form className="formulario-cuaderno" onSubmit={crear}>
-+        <NombreCuaderno titulo={titulo} escribir={(s) => { titular(s); informar(''); }} />
-+        <button className="principal" disabled={!titulo.trim()}>Crear cuaderno</button>
-+        {mensaje && <p className="estado-cuaderno" role="status">{mensaje}</p>}
-+      </form>
++      ) : <p className="cuaderno-vacio">Crea un cuaderno para reunir pasajes y notas.</p>}
 +    </section>
 +  );
 +}
 +
-+function Detalle({ cuaderno, actualizar, avisar }: Omit<Props, 'cuadernos'> & { cuaderno: Cuaderno }) {
++function FormularioCuaderno({ cuaderno, actualizar }: { cuaderno?: Cuaderno; actualizar: Actualizar }) {
++  const clave = cuaderno ? cuaderno.id + '/nombre' : 'nuevo';
++  const [titulo, titular] = useBorrador(clave, cuaderno?.titulo ?? '');
++  const [mensaje, informar] = useState('');
++  const [confirmar, preguntar] = useState(false);
++  const nombre = titulo.trim();
++  const destino = cuaderno ? rutaCuaderno(cuaderno.id) : rutaCuadernos;
++
++  function guardarNombre(e: FormEvent<HTMLFormElement>) {
++    e.preventDefault();
++    if (!nombre || nombre === cuaderno?.titulo) return;
++    const id = cuaderno?.id ?? crypto.randomUUID();
++    let problema = '';
++    const guardado = actualizar((actuales) => {
++      if (actuales.some((otro) => otro.id !== id && mismoTitulo(otro.titulo, nombre))) {
++        problema = 'Ya tienes un cuaderno con ese nombre.';
++        return actuales;
++      }
++      if (!cuaderno) return [...actuales, { id, titulo: nombre, entradas: [] }];
++      if (!actuales.some((c) => c.id === id)) {
++        problema = 'Este cuaderno ya no está en el dispositivo.';
++        return actuales;
++      }
++      return actuales.map((c) => c.id === id ? { ...c, titulo: nombre } : c);
++    });
++    if (!guardado) {
++      informar(problema || errorGuardado);
++      return;
++    }
++    quitarBorradorCuaderno(clave);
++    location.replace(rutaCuaderno(id));
++  }
++
++  function eliminar() {
++    if (!cuaderno) return;
++    if (!actualizar((actuales) => actuales.some((c) => c.id === cuaderno.id)
++      ? actuales.filter((c) => c.id !== cuaderno.id) : actuales)) {
++      informar('No se pudo eliminar el cuaderno. Comprueba el almacenamiento.');
++      return;
++    }
++    quitarBorradorCuaderno(cuaderno.id);
++    location.replace(rutaCuadernos);
++  }
++
++  return (
++    <section className="cuadernos">
++      <form className="formulario-cuaderno" data-edicion-cuaderno onSubmit={guardarNombre}>
++        <NombreCuaderno titulo={titulo} error={!!mensaje && !confirmar}
++          escribir={(s) => { titular(s); informar(''); }} />
++        <div className="acciones-cuaderno">
++          <button className="principal" disabled={!nombre || nombre === cuaderno?.titulo}>
++            {cuaderno ? 'Guardar cambios' : 'Crear cuaderno'}
++          </button>
++          <a className="alterno" href={destino} onClick={() => quitarBorradorCuaderno(clave)}>Cancelar</a>
++        </div>
++        {mensaje && !confirmar && <p role="status" className="estado-cuaderno">{mensaje}</p>}
++      </form>
++      {cuaderno && (
++        <div className="list">
++          <button type="button" className="row accion-destructiva" onClick={() => { informar(''); preguntar(true); }}>
++            <span className="n"><Ico n="papelera" /></span>
++            <span className="t">Eliminar cuaderno</span>
++            <span className="ch" />
++          </button>
++        </div>
++      )}
++      {confirmar && cuaderno && createPortal(
++        <Ventana titulo="¿Eliminar cuaderno?" tipo="cuaderno" cerrar={() => preguntar(false)}>
++          <div className="formulario-cuaderno">
++            <p className="estado-cuaderno">Se borrará «{cuaderno.titulo}» con todos sus pasajes y notas.</p>
++            <div className="acciones-cuaderno">
++              <button type="button" className="alterno" onClick={() => preguntar(false)}>Cancelar</button>
++              <button type="button" className="principal" onClick={eliminar}>Eliminar</button>
++            </div>
++            {mensaje && <p className="estado-cuaderno" role="status">{mensaje}</p>}
++          </div>
++        </Ventana>, document.getElementById('root')!,
++      )}
++    </section>
++  );
++}
++
++function Detalle({ cuaderno, actualizar, avisar }: Acciones & { cuaderno: Cuaderno }) {
 +  const [nota, editarNota] = useState<EntradaCuaderno | null>(null);
 +  const [quitar, confirmar] = useState('');
 +  const entradas = cuaderno.entradas;
@@ -820,75 +901,99 @@ index 0000000..062c01e
 +  }
 +  return (
 +    <section className="cuadernos">
-+      <h1>{cuaderno.titulo}</h1>
-+      {!entradas.length ? (
-+        <p className="cuaderno-vacio">Abre un versículo en el lector y elige «Añadir al cuaderno».</p>
-+      ) : (
-+        <>
++      <div className="ph"><h1>{cuaderno.titulo}</h1></div>
++      <div className="acciones-cuaderno">
++        {!!entradas.length && (
 +          <Suspense fallback={<button type="button" className="principal" disabled>Preparando PDF…</button>}>
 +            <ExportarPdf cuaderno={cuaderno} avisar={avisar} />
 +          </Suspense>
-+          <ol className="pasajes-cuaderno">
-+            {entradas.map((p, i) => (
-+              <li key={p.id} className="pasaje-cuaderno">
-+                <h2><a href={link({ b: p.b, c: p.c, ver: p.de, hasta: p.hasta })}>{citar(p)}<Ico n="der" /></a></h2>
-+                <blockquote>{p.texto}</blockquote>
-+                {p.nota && <div className="nota-cuaderno"><strong>Mi nota</strong><p>{p.nota}</p></div>}
-+                {quitar === p.id ? (
-+                  <div className="acciones-cuaderno">
-+                    <button className="alterno" onClick={() => confirmar('')}>Cancelar</button>
-+                    <button className="alterno" onClick={() => {
-+                      if (editarEntradas((actuales) => actuales.filter((e) => e.id !== p.id))) {
-+                        confirmar('');
-+                        avisar('Pasaje quitado del cuaderno.');
-+                      }
-+                    }}>Confirmar retirada</button>
-+                  </div>
-+                ) : (
-+                  <div className="acciones-cuaderno">
-+                    <button className="alterno" onClick={() => editarNota(p)}>{p.nota ? 'Editar nota' : 'Añadir nota'}</button>
-+                    <button className="alterno" aria-label={'Quitar ' + citar(p)} onClick={() => confirmar(p.id)}>Quitar</button>
-+                    {entradas.length > 1 && <>
-+                      <button className="alterno" aria-label={'Subir ' + citar(p)} disabled={i === 0} onClick={() => mover(p.id, -1)}>Subir</button>
-+                      <button className="alterno" aria-label={'Bajar ' + citar(p)} disabled={i === entradas.length - 1} onClick={() => mover(p.id, 1)}>Bajar</button>
-+                    </>}
-+                  </div>
-+                )}
-+              </li>
-+            ))}
-+          </ol>
-+        </>
++        )}
++        <a className="alterno" href={rutaCuaderno(cuaderno.id) + '/editar'}><Ico n="nota" />Editar cuaderno</a>
++      </div>
++      {!entradas.length ? (
++        <p className="cuaderno-vacio">Abre un versículo en el lector y elige «Añadir al cuaderno».</p>
++      ) : (
++        <ol className="pasajes-cuaderno">
++          {entradas.map((p, i) => (
++            <li key={p.id} className="pasaje-cuaderno">
++              <h2><a href={link({ b: p.b, c: p.c, ver: p.de, hasta: p.hasta })}>{citar(p)}<Ico n="der" /></a></h2>
++              <blockquote>{p.texto}</blockquote>
++              {p.nota && <div className="nota-cuaderno"><strong>Mi nota</strong><p>{p.nota}</p></div>}
++              {quitar === p.id ? (
++                <div className="acciones-cuaderno">
++                  <button className="alterno" onClick={() => confirmar('')}>Cancelar</button>
++                  <button className="alterno" onClick={() => {
++                    if (editarEntradas((actuales) => actuales.filter((e) => e.id !== p.id))) {
++                      quitarBorradorCuaderno(cuaderno.id + '/' + p.id);
++                      confirmar('');
++                      avisar('Pasaje quitado del cuaderno.');
++                    }
++                  }}>Quitar pasaje</button>
++                </div>
++              ) : (
++                <div className="acciones-cuaderno">
++                  <button className="alterno" onClick={() => editarNota(p)}>{p.nota ? 'Editar nota' : 'Añadir nota'}</button>
++                  <button className="alterno" aria-label={'Quitar ' + citar(p)} onClick={() => confirmar(p.id)}>Quitar</button>
++                  {entradas.length > 1 && <>
++                    <button className="alterno" aria-label={'Subir ' + citar(p)} disabled={i === 0} onClick={() => mover(p.id, -1)}>Subir</button>
++                    <button className="alterno" aria-label={'Bajar ' + citar(p)} disabled={i === entradas.length - 1} onClick={() => mover(p.id, 1)}>Bajar</button>
++                  </>}
++                </div>
++              )}
++            </li>
++          ))}
++        </ol>
 +      )}
-+      {nota && createPortal(<EditarNota entrada={nota} cerrar={() => editarNota(null)} guardar={(texto) => {
-+        if (editarEntradas((actuales) => actuales.map((p) => p.id === nota.id ? { ...p, nota: texto } : p))) {
-+          editarNota(null);
-+          avisar('Nota guardada.');
-+        }
-+      }} />, document.getElementById('root')!)}
++      {nota && createPortal(<EditarNota entrada={nota} clave={cuaderno.id + '/' + nota.id}
++        cerrar={() => editarNota(null)} guardar={(texto) => {
++          const guardada = editarEntradas((actuales) => {
++            if (!actuales.some((p) => p.id === nota.id)) return actuales;
++            return actuales.map((p) => p.id === nota.id ? { ...p, nota: texto } : p);
++          });
++          if (guardada) {
++            editarNota(null);
++            avisar('Nota guardada.');
++          }
++          return guardada;
++        }} />, document.getElementById('root')!)}
 +    </section>
 +  );
 +}
 +
-+function EditarNota({ entrada, cerrar, guardar }: {
++function EditarNota({ entrada, clave, cerrar, guardar: guardarNota }: {
 +  entrada: EntradaCuaderno;
++  clave: string;
 +  cerrar: () => void;
-+  guardar: (s: string) => void;
++  guardar: (s: string) => boolean;
 +}) {
-+  const [nota, escribir] = useState(entrada.nota);
++  const [nota, escribir] = useBorrador(clave, entrada.nota);
 +  const [confirmar, preguntar] = useState(false);
++  const [error, mostrarError] = useState(false);
 +  const cambiada = nota !== entrada.nota;
++  function aplicar(e: FormEvent<HTMLFormElement>) {
++    e.preventDefault();
++    if (!cambiada) return;
++    if (guardarNota(nota)) quitarBorradorCuaderno(clave);
++    else mostrarError(true);
++  }
 +  return (
 +    <Ventana titulo={citar(entrada)} tipo="cuaderno" cerrar={() => cambiada ? preguntar(true) : cerrar()}>
-+      <form className="formulario-cuaderno" onSubmit={(e) => { e.preventDefault(); guardar(nota); }}>
++      <form className="formulario-cuaderno" data-edicion-cuaderno onSubmit={aplicar}>
 +        <label className="campo-cuaderno">
 +          Mi nota
-+          <textarea maxLength={maxNota} value={nota} onChange={(e) => escribir(e.target.value)} />
++          <textarea maxLength={maxNota} value={nota} onChange={(e) => { escribir(e.target.value); mostrarError(false); }} />
 +        </label>
 +        <button className="principal" disabled={!cambiada}>Guardar nota</button>
++        {error && <p role="status" className="estado-cuaderno">{errorGuardado}</p>}
 +        {confirmar && <>
-+          <p role="status">La nota tiene cambios pendientes.</p>
-+          <button className="alterno" type="button" onClick={() => preguntar(false)}>Seguir editando</button>
-+          <button className="alterno" type="button" onClick={cerrar}>Descartar cambios</button>
++          <p role="status" className="estado-cuaderno">La nota tiene cambios pendientes.</p>
++          <div className="acciones-cuaderno">
++            <button className="alterno" type="button" onClick={() => preguntar(false)}>Seguir editando</button>
++            <button className="alterno" type="button" onClick={() => {
++              quitarBorradorCuaderno(clave);
++              cerrar();
++            }}>Descartar cambios</button>
++          </div>
 +        </>}
 +      </form>
 +    </Ventana>
@@ -1026,8 +1131,120 @@ index 0412a4a..a575122 100644
            {paralelo && !editada && (
              <a className="indice-link ver-paralelos" href={'#/paralelos/' + paralelo.id + '/' + sigla}>
                <Ico n="paralelo" />Evangelios en paralelo<Ico n="der" />
+diff --git a/v2/fuente/src/Teclado.js b/v2/fuente/src/Teclado.js
+index 7e9797e..8c3178f 100644
+--- a/v2/fuente/src/Teclado.js
++++ b/v2/fuente/src/Teclado.js
+@@ -8,55 +8,91 @@ export function adaptarTeclado(marcoFijo = false) {
+   const raiz = document.documentElement
+   const selector = 'textarea,input:not([type]),input:is([type=text],[type=search],[type=email],[type=url],[type=tel],[type=password],[type=number]),[contenteditable=true]'
+   let cuadro = 0, revisar = false, sesion = false, altoAnterior = 0
++  let cuaderno = false, reposo = 0, anchoBase = innerWidth, altoBase = innerHeight
+   const escribe = campo => campo?.matches?.(selector) && !campo.readOnly
+   function quitar() {
++    clearTimeout(reposo)
++    raiz.removeAttribute('data-teclado-cuaderno')
+     if (!raiz.hasAttribute('data-em-teclado')) return
+     delete raiz.dataset.emTeclado
+     if (marcoFijo) delete raiz.dataset.teclado
+     for (const nombre of ['--em-desfase','--em-visible','--em-inferior','--em-barra'])
+       raiz.style.removeProperty(nombre)
+   }
++  function descubrirCampo(campo, dialogo, alto, y, barra) {
++    const area = campo.closest('.modal-content') || (marcoFijo ? campo.closest('main') : null)
++    const limite = area?.getBoundingClientRect()
++    const arriba = limite ? limite.top : y + barra
++    const abajo = limite ? limite.bottom : y + alto
++    const r = campo.getBoundingClientRect()
++    const margen = Math.max(0, Math.min(10, (abajo - arriba - r.height) / 2))
++    const cambio = r.top < arriba + margen ? r.top - arriba - margen :
++      Math.max(0, r.bottom - abajo + margen)
++    // El desplazamiento interior de una hoja no afecta al documento.
++    if (area) area.scrollTop += cambio
++    else if (cambio && !dialogo) window.scrollBy(0, cambio)
++  }
+   function ajustar() {
+     cuadro = 0
+     const campo = document.activeElement
+     const editando = escribe(campo)
+-    if (editando) sesion = true
++    if (editando) {
++      sesion = true
++      cuaderno = !!campo.closest('[data-edicion-cuaderno]')
++    }
++    if (anchoBase !== innerWidth) {
++      // La altura previa al giro no sirve para distinguir la apertura del teclado.
++      anchoBase = innerWidth
++      altoBase = innerHeight
++    }
+     const alto = vv.height
+     const y = Math.max(0, vv.offsetTop)
+     const recorte = Math.max(0, window.innerHeight - alto)
+-    if (!sesion || !alto || Math.abs(vv.scale - 1) > 0.01 || (y < 0.5 && recorte < 1)) {
++    const tecladoCuaderno = cuaderno && Math.max(recorte, altoBase - alto) >= 80
++    const obstruido = y >= 0.5 || (cuaderno ? tecladoCuaderno : recorte >= 1)
++    if (!sesion || !alto || Math.abs(vv.scale - 1) > 0.01 || !obstruido) {
+       quitar()
+-      if (!editando) sesion = false
++      if (!editando) {
++        sesion = false
++        cuaderno = false
++      }
+       altoAnterior = 0
++      revisar = false
+       return
+     }
+     const dialogo = campo?.closest('dialog[open]') || document.querySelector('dialog[open]')
+     const cabecera = document.querySelector('header')
+     const barra = cabecera?.offsetHeight || 0
+-    raiz.dataset.emTeclado = marcoFijo ? 'marco' : dialogo ? 'dialogo' : 'pagina'
++    raiz.dataset.emTeclado = marcoFijo ? 'marco' : dialogo ? 'dialogo' : cuaderno ? 'cuaderno' : 'pagina'
++    raiz.toggleAttribute('data-teclado-cuaderno', tecladoCuaderno)
+     if (marcoFijo) raiz.dataset.teclado = 'si'
+     raiz.style.setProperty('--em-desfase', y + 'px')
+     raiz.style.setProperty('--em-visible', alto + 'px')
+     raiz.style.setProperty('--em-inferior', Math.max(0, recorte - y) + 'px')
+     raiz.style.setProperty('--em-barra', barra + 'px')
+ 
+-    if (editando && (revisar || !altoAnterior || alto < altoAnterior)) {
+-      const area = campo.closest('.modal-content') || (marcoFijo ? campo.closest('main') : null)
+-      const limite = area?.getBoundingClientRect()
+-      const arriba = limite ? limite.top : y + barra
+-      const abajo = limite ? limite.bottom : y + alto
+-      const r = campo.getBoundingClientRect()
+-      const margen = Math.max(0, Math.min(10, (abajo - arriba - r.height) / 2))
+-      const cambio = r.top < arriba + margen ? r.top - arriba - margen :
+-        Math.max(0, r.bottom - abajo + margen)
+-      // No forzar el desplazamiento del documento desde una ventana ni al leer resultados.
+-      if (area) area.scrollTop += cambio
+-      else if (cambio && !dialogo) window.scrollBy(0, cambio)
++    if (cuaderno) {
++      clearTimeout(reposo)
++      if (editando) {
++        // Esperar al último movimiento del teclado antes de corregir el campo.
++        // Alterar el flujo o el scroll durante cada cambio hace oscilar el foco en iOS.
++        reposo = setTimeout(() => {
++          if (document.activeElement === campo && raiz.hasAttribute('data-teclado-cuaderno')) {
++            descubrirCampo(campo, dialogo, vv.height, Math.max(0, vv.offsetTop), barra)
++          }
++        }, 140)
++      }
++    } else if (editando && (revisar || !altoAnterior || alto < altoAnterior)) {
++      descubrirCampo(campo, dialogo, alto, y, barra)
+     }
+     revisar = false
+     altoAnterior = alto
+   }
+   function pedir(e) {
++    if (!sesion) {
++      altoBase = innerHeight
++      anchoBase = innerWidth
++    }
+     if (e.type === 'focusin' && escribe(e.target)) sesion = true
+     if (!sesion && !escribe(document.activeElement)) return
+     if (e.type !== 'scroll' && e.type !== 'focusout') revisar = true
 diff --git a/v2/fuente/src/archivo.ts b/v2/fuente/src/archivo.ts
-index 170eb7e..4e770d1 100644
+index 170eb7e..d6d13e5 100644
 --- a/v2/fuente/src/archivo.ts
 +++ b/v2/fuente/src/archivo.ts
 @@ -49,7 +49,19 @@ export const igual = (a: Punto, b: Punto) => a.b === b.b && a.c === b.c;
@@ -1082,7 +1299,7 @@ index 170eb7e..4e770d1 100644
  export function validar(d: Archivo): Archivo {
    const { ajustes: a, guardados, ultimo: u, pasajes } = d;
    comprobar(
-@@ -115,18 +151,19 @@ export function validar(d: Archivo): Archivo {
+@@ -115,55 +151,69 @@ export function validar(d: Archivo): Archivo {
        };
      }),
      ultimo: u && { b: u.b, c: u.c, v: u.v, y: u.y },
@@ -1097,15 +1314,27 @@ index 170eb7e..4e770d1 100644
      return def;
    }
  }
- export function guardar(k: keyof Archivo | 'desenfoqueMenus', v: unknown) {
+-export function guardar(k: keyof Archivo | 'desenfoqueMenus', v: unknown) {
++type BorradorCuaderno = `borradorCuaderno:${string}`;
++export function guardar(k: keyof Archivo | 'desenfoqueMenus' | BorradorCuaderno, v: unknown) {
    try {
 -    localStorage.setItem('biblia:v2:' + k, JSON.stringify(v));
 +    localStorage.setItem(CLAVE + k, JSON.stringify(v));
      return true;
    } catch {
      return false;
-@@ -134,36 +171,38 @@ export function guardar(k: keyof Archivo | 'desenfoqueMenus', v: unknown) {
+   }
  }
++export function quitarBorradorCuaderno(id: string) {
++  try {
++    const clave = CLAVE + 'borradorCuaderno:' + id;
++    for (const k of Object.keys(localStorage)) {
++      if (k === clave || k.startsWith(clave + '/')) localStorage.removeItem(k);
++    }
++  } catch {
++    // El guardado del cuaderno ya se completó aunque el navegador limite el acceso a borradores.
++  }
++}
  export function leer(): Archivo {
    const datos = (k: string, def: unknown) =>
 -    JSON.parse(localStorage.getItem('biblia:v2:' + k) ?? 'null') ?? def;
@@ -1149,12 +1378,24 @@ index 170eb7e..4e770d1 100644
        );
        aplicado(d);
      },
+diff --git a/v2/fuente/src/comun.tsx b/v2/fuente/src/comun.tsx
+index 16777ca..cedcf9d 100644
+--- a/v2/fuente/src/comun.tsx
++++ b/v2/fuente/src/comun.tsx
+@@ -24,6 +24,7 @@ const ICONOS: Record<string, string> = {
+   cerrar: 'M6 6l12 12M6 18L18 6',
+   ampliar: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+   reducir: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
++  papelera: 'M4 6h16M9 6V3h6v3m3 0-1 14H7L6 6m4 4v6m4-6v6',
+   nota: 'M13 4H4v16h16v-9M9 15l1-4L19 2l3 3-9 9z',
+   compartir: 'M8 9H4v12h16V9h-4M12 15V2m-5 5l5-5 5 5',
+   visto: 'M4 13l5 5L20 6',
 diff --git a/v2/fuente/src/cuaderno.css b/v2/fuente/src/cuaderno.css
 new file mode 100644
-index 0000000..d29e805
+index 0000000..8a157d4
 --- /dev/null
 +++ b/v2/fuente/src/cuaderno.css
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,137 @@
 +.identidad-pruebas {
 +  margin: 0 0 16px;
 +  color: var(--app);
@@ -1164,19 +1405,22 @@ index 0000000..d29e805
 +.entrada-cuadernos { margin-top: 16px; }
 +.cuadernos {
 +  display: grid;
++  grid-template-columns: minmax(0, 1fr);
 +  gap: 20px;
-+  margin-top: 18px;
++  padding-top: 16px;
 +}
-+.cuadernos h1 {
-+  margin: 0;
-+  overflow-wrap: anywhere;
++.cuadernos .ph { padding: 2px 0 0; }
++.cuadernos .ph h1 { overflow-wrap: anywhere; }
++.cuadernos p, .cita-cuaderno, .estado-cuaderno { margin: 0; }
++:is(.cuadernos, .entrada-cuadernos) .row .ico { width: 20px; height: 20px; }
++:is(.cuadernos, .entrada-cuadernos) .row:focus-visible { outline-offset: -4px; }
++.cuadernos .principal {
++  border-radius: 32px;
++  background: var(--ink);
++  color: var(--paper);
++  min-height: 50px;
 +}
-+.cuadernos p, .cita-cuaderno { margin: 0; }
-+.cuadernos .row .t {
-+  overflow: hidden;
-+  text-overflow: ellipsis;
-+  white-space: nowrap;
-+}
++.accion-destructiva { color: var(--app); }
 +.formulario-cuaderno {
 +  display: grid;
 +  gap: 16px;
@@ -1186,8 +1430,7 @@ index 0000000..d29e805
 +  display: grid;
 +  gap: 8px;
 +  min-width: 0;
-+  font-size: .95rem;
-+  font-weight: 730;
++  font: 730 15px/1.35 var(--fu);
 +}
 +.campo-cuaderno :is(input, select, textarea) {
 +  width: 100%;
@@ -1201,23 +1444,30 @@ index 0000000..d29e805
 +  color: var(--ink);
 +  user-select: text;
 +  -webkit-user-select: text;
++  -webkit-touch-callout: default;
 +}
-+.campo-cuaderno textarea { min-height: 130px; }
-+.formulario-cuaderno > .alterno { margin: 0; }
-+.formulario-cuaderno button:disabled,
-+.acciones-cuaderno button:disabled {
++.campo-cuaderno select { max-width: 100%; }
++.campo-cuaderno textarea {
++  height: 132px;
++  max-height: 260px;
++  resize: vertical;
++  overflow-y: auto;
++}
++.campo-cuaderno :is(input, textarea):focus { border-color: var(--app); }
++.cuadernos button:disabled,
++.formulario-cuaderno button:disabled {
 +  opacity: .48;
 +  cursor: default;
 +}
 +.cita-cuaderno { color: var(--app); font-weight: 750; }
-+.estado-cuaderno { margin: 0; color: var(--app); }
-+.cuaderno-vacio { line-height: 1.65; }
++.estado-cuaderno { color: var(--soft); overflow-wrap: anywhere; }
++.cuaderno-vacio { color: var(--soft); line-height: 1.65; }
 +.pasajes-cuaderno {
 +  list-style: none;
 +  padding: 0;
 +  margin: 0;
 +  display: grid;
-+  gap: 20px;
++  gap: 16px;
 +}
 +.pasaje-cuaderno {
 +  display: grid;
@@ -1225,36 +1475,63 @@ index 0000000..d29e805
 +  min-width: 0;
 +  padding: 16px;
 +  border: 1px solid var(--line);
-+  border-radius: 16px;
++  border-radius: 20px;
 +  background: var(--card);
 +}
-+.pasaje-cuaderno h2 { margin: 0; font-size: 1.06rem; }
++.pasaje-cuaderno h2 {
++  margin: 0;
++  font: 750 17px/1.35 var(--fu);
++  letter-spacing: -.02em;
++}
 +.pasaje-cuaderno h2 a {
 +  display: flex;
 +  min-height: 44px;
++  gap: 8px;
 +  align-items: center;
 +  justify-content: space-between;
 +  color: var(--app);
 +}
++.pasaje-cuaderno h2 .ico { flex: none; }
 +.pasaje-cuaderno blockquote {
 +  margin: 0;
 +  border-inline-start: 3px solid var(--app);
 +  padding-inline-start: 12px;
-+  line-height: 1.65;
-+  font-size: calc(1rem * var(--fs));
++  line-height: var(--tlh);
++  font-size: calc(18px * var(--fs));
 +  overflow-wrap: anywhere;
 +}
++html.justificado .pasaje-cuaderno blockquote { text-align: justify; }
 +.nota-cuaderno { line-height: 1.6; min-width: 0; }
 +.nota-cuaderno strong { font-size: .9rem; }
 +.nota-cuaderno p {
 +  margin-top: 4px;
++  font-size: calc(16px * var(--fs));
 +  white-space: pre-wrap;
 +  overflow-wrap: anywhere;
 +}
 +.acciones-cuaderno {
 +  display: grid;
 +  grid-template-columns: repeat(2, minmax(0, 1fr));
-+  gap: 12px;
++  gap: 16px;
++}
++.acciones-cuaderno > :is(.principal, .alterno) { margin: 0; min-height: 50px; }
++.acciones-cuaderno > :only-child { grid-column: 1 / -1; }
++
++/* Al editar, el desplazamiento del área visible nunca altera el flujo del formulario. */
++html[data-em-teclado="cuaderno"] { overflow-anchor: none; }
++html[data-em-teclado="cuaderno"] #root::after {
++  content: '';
++  display: block;
++  height: var(--em-inferior);
++  pointer-events: none;
++}
++html[data-teclado-cuaderno] :is(.tabs, .reproductor) { visibility: hidden; }
++:root[data-teclado-cuaderno][data-em-desenfoque]:has(dialog[open]) #root > header { filter: none; }
++:root[data-teclado-cuaderno][data-em-desenfoque] #root::before {
++  top: calc(var(--em-desfase) + var(--em-barra));
++}
++@media (prefers-reduced-motion: no-preference) {
++  main[data-vista="cuadernos"]:has([data-edicion-cuaderno] :focus) { animation: none; }
 +}
 diff --git a/v2/fuente/src/datos.ts b/v2/fuente/src/datos.ts
 index 10980ce..0e5da81 100644
@@ -1270,7 +1547,7 @@ index 10980ce..0e5da81 100644
  // Mientras se lee un libro, los accesos comparten la misma petición. Una vez
  // listo se conserva el texto, para poder usarlo en el primer render del lector.
 diff --git a/v2/fuente/src/main.tsx b/v2/fuente/src/main.tsx
-index 66bb260..4d55b54 100644
+index 66bb260..597c222 100644
 --- a/v2/fuente/src/main.tsx
 +++ b/v2/fuente/src/main.tsx
 @@ -17,6 +17,7 @@ import './copias.css';
@@ -1290,15 +1567,25 @@ index 66bb260..4d55b54 100644
  } from './archivo';
  import { Ico, Simbolo, Ventana } from './comun';
  import { crearLector, type EstadoVoz } from './voz';
-@@ -50,6 +53,7 @@ import { Copias } from './Copias.jsx';
+@@ -49,7 +52,8 @@ import { Lector } from './Lector';
+ import { Copias } from './Copias.jsx';
  import { PanelAa, OpcionesVoz } from './Ajustes';
  import { useVersion, version } from './version';
- import { leerRuta } from './rutas';
+-import { leerRuta } from './rutas';
++import { leerRuta, rutaCuaderno, rutaCuadernos } from './rutas';
 +import { Cuadernos, AccesoCuadernos, ElegirCuaderno } from './Cuadernos';
  
  const raiz = document.getElementById('root')!;
  
-@@ -144,6 +148,8 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -134,6 +138,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
+   const [ruta, navegar] = useState(leerRuta);
+   const ajusteMenus = useAjusteMenus();
+   const contenido = useRef<HTMLElement>(null);
++  const scrollCuadernos = useRef(new Map<string, number>());
+   const intencion = useRef<{ hash: string; paso: Paso } | null>(null);
+   function indicarPaso(enlace: HTMLAnchorElement, paso: Paso) {
+     intencion.current = enlace.hash === location.hash ? null : { hash: enlace.hash, paso };
+@@ -144,6 +149,8 @@ function Biblia({ libros }: { libros: Libro[] }) {
    });
    const [marcas, marcar] = useState<Marca[]>(() => tomar<Marca[]>('guardados', []).filter(punto));
    const [pasajes, ponerPasajes] = useState<Pasaje[]>(() => tomar<Pasaje[]>('pasajes', []).filter(punto));
@@ -1307,7 +1594,7 @@ index 66bb260..4d55b54 100644
    const [ultimo, situar] = useState<Ultimo | null>(() => {
      const u = tomar<Ultimo | null>('ultimo', null);
      return u && punto(u) ? u : null;
-@@ -179,6 +185,9 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -179,6 +186,9 @@ function Biblia({ libros }: { libros: Libro[] }) {
          ajustar(datos.ajustes);
          marcar(datos.guardados);
          ponerPasajes(datos.pasajes);
@@ -1317,7 +1604,14 @@ index 66bb260..4d55b54 100644
          ult.current = datos.ultimo;
          situar(datos.ultimo);
          if (location.hash !== '#/') {
-@@ -224,9 +233,10 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -220,13 +230,18 @@ function Biblia({ libros }: { libros: Libro[] }) {
+     const cambio = (e: HashChangeEvent) => {
+       const anterior = new URL(e.oldURL).hash;
+       const r = leerRuta();
++      if (anterior === rutaCuadernos || anterior.startsWith(rutaCuadernos + '/')) {
++        scrollCuadernos.current.set(anterior, window.scrollY);
++      }
+       if (seguir.current !== location.hash) seguir.current = '';
        if (desdeInicio.current !== location.hash) motor.parar();
        desdeInicio.current = '';
        abrir(null);
@@ -1325,19 +1619,30 @@ index 66bb260..4d55b54 100644
        avisar('');
        situar(ult.current);
 -      volver(r.v === 'cap' && ['#/buscar', '#/guardados','#/',''].includes(anterior) ? anterior || '#/' : '');
-+      volver(r.v === 'cap' && (['#/buscar', '#/guardados','#/',''].includes(anterior) || anterior.startsWith('#/cuadernos')) ? anterior || '#/' : '');
++      volver(r.v === 'cap' && (['#/buscar', '#/guardados','#/',''].includes(anterior) ||
++        anterior.startsWith(rutaCuadernos + '/')) ? anterior || '#/' : '');
        if (r.v !== 'cap') ampliar(false);
        navegar(r);
      };
-@@ -258,6 +268,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -246,7 +261,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
+   // Los tres filtros de Libros comparten pantalla, foco y posición de desplazamiento.
+   const clave = ruta.v === 'libros' ? '#/libros' : location.hash || '#/';
+   useLayoutEffect(() => {
+-    window.scrollTo(0, 0);
++    window.scrollTo(0, scrollCuadernos.current.get(clave) ?? 0);
+   }, [clave]);
+   usePaso(contenido, ruta, (desde, hasta) => {
+     const accion = intencion.current;
+@@ -258,6 +273,8 @@ function Biblia({ libros }: { libros: Libro[] }) {
      }
      if (hasta.v === 'inicio' || desde.v === 'cap' ||
          (desde.v === 'libro' && hasta.v === 'libros') ||
-+        (desde.v === 'cuadernos' && (hasta.v === 'guardados' || (hasta.v === 'cuadernos' && !hasta.id))) ||
++        (desde.v === 'cuadernos' && (hasta.v === 'guardados' ||
++          (hasta.v === 'cuadernos' && !hasta.modo && (desde.modo || !hasta.id)))) ||
          (desde.v === 'jesus' && desde.tema && hasta.v === 'jesus' && !hasta.tema)) return 'back';
      return 'forward';
    });
-@@ -327,6 +338,14 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -327,6 +344,14 @@ function Biblia({ libros }: { libros: Libro[] }) {
      if (mensaje) avisar(mensaje);
      return true;
    }
@@ -1352,15 +1657,26 @@ index 66bb260..4d55b54 100644
    function guardarPasaje(p: Pasaje) {
      return actualizarPasajes((actuales) => {
        const existente = actuales.find((x) => misma(x, p));
-@@ -341,14 +360,15 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -338,17 +363,25 @@ function Biblia({ libros }: { libros: Libro[] }) {
+     });
+   }
+   const seleccionado = esCap && marcas.some((m) => igual(m, ruta));
++  const listaCuadernos = ruta.v === 'cuadernos' && !ruta.id && !ruta.modo;
++  const tituloCuadernos = ruta.v === 'cuadernos' && (
++    ruta.modo === 'nuevo' ? 'Nuevo cuaderno' :
++    ruta.modo === 'editar' ? 'Editar cuaderno' :
++    ruta.id ? 'Cuaderno' : 'Cuadernos'
++  );
    const titulo = esCap
      ? nombreLibro(l!)
-     : ({ libro: 'Capítulos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
+-    : ({ libro: 'Capítulos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
 -        jesus: 'Jesús me habla', paralelos: 'En paralelo', libros: 'Libros', inicio: '' })[ruta.v];
++    : tituloCuadernos || ({ libro: 'Capítulos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
 +        jesus: 'Jesús me habla', paralelos: 'En paralelo', libros: 'Libros', inicio: '', cuadernos: 'Cuadernos' })[ruta.v];
    const atras = esCap
      ? ruta.consulta?.atras || previa || '#/l/' + (ruta.b + 1)
-+    : ruta.v === 'cuadernos' ? ruta.id ? '#/cuadernos' : '#/guardados'
++    : ruta.v === 'cuadernos' ? listaCuadernos ? '#/guardados'
++      : ruta.modo === 'editar' && ruta.id ? rutaCuaderno(ruta.id) : rutaCuadernos
      : ruta.v === 'libro' ? '#/libros/'+l!.te
      : ruta.v === 'jesus' && ruta.tema ? '#/jesus'
      : ruta.v !== 'inicio' ? '#/' : '';
@@ -1370,7 +1686,18 @@ index 66bb260..4d55b54 100644
      ['libros','libro','cap','buscar'].includes(ruta.v) ? 1 : 0;
    function escucharEnInicio(destino:string, bloques:string[], desde:number){
      desdeInicio.current=destino;
-@@ -417,14 +437,21 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -378,7 +411,9 @@ function Biblia({ libros }: { libros: Libro[] }) {
+           <span />
+         )}
+         {titulo && (
+-          <div className="bt">
++          <div className="bt"
++            role={ruta.v === 'cuadernos' && (listaCuadernos || ruta.modo) ? 'heading' : undefined}
++            aria-level={ruta.v === 'cuadernos' && (listaCuadernos || ruta.modo) ? 1 : undefined}>
+             {esCap ? (
+               <button
+                 className="modo"
+@@ -417,14 +452,21 @@ function Biblia({ libros }: { libros: Libro[] }) {
          <Ventana titulo="Copias de seguridad" cerrar={cerrar} tipo="copias">
            <Copias
              servicio={servicio}
@@ -1394,7 +1721,7 @@ index 66bb260..4d55b54 100644
          {ruta.v==='ajustes' && <AjustesLectura letra={()=>abrir('aa')} voz={()=>abrir('voz')}
            copias={()=>abrir('copias')} actualizar={actualizar} version={version}>
            {ajusteMenus}
-@@ -444,6 +471,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -444,6 +486,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
              voz={voz}
              pasajes={pasajes.filter((p) => igual(ruta, p))}
              guardar={guardarPasaje}
@@ -1402,7 +1729,7 @@ index 66bb260..4d55b54 100644
              actualizarPasajes={actualizarPasajes}
              posicion={posicion}
              ultimo={ultimo}
-@@ -454,9 +482,13 @@ function Biblia({ libros }: { libros: Libro[] }) {
+@@ -454,9 +497,13 @@ function Biblia({ libros }: { libros: Libro[] }) {
            />
          )}
          {ruta.v === 'buscar' && <Buscar libros={libros} inicio={ruta.q} />}
@@ -1413,13 +1740,13 @@ index 66bb260..4d55b54 100644
 -        )}
 +        </>}
 +        {ruta.v === 'cuadernos' && <Cuadernos
-+          id={ruta.id} cuadernos={cuadernos} actualizar={actualizarCuadernos} avisar={avisar}
++          ruta={ruta} cuadernos={cuadernos} actualizar={actualizarCuadernos} avisar={avisar}
 +        />}
        </main>
        {voz.estado !== 'parada' && (
          <div className="reproductor" role="group" aria-label="Lectura en voz alta">
 diff --git a/v2/fuente/src/rutas.ts b/v2/fuente/src/rutas.ts
-index 95134a2..ba68d18 100644
+index 95134a2..5f133e2 100644
 --- a/v2/fuente/src/rutas.ts
 +++ b/v2/fuente/src/rutas.ts
 @@ -1,7 +1,7 @@
@@ -1431,19 +1758,30 @@ index 95134a2..ba68d18 100644
  export type Consulta = {
    titulo: string;
    cita: Cita;
-@@ -14,6 +14,7 @@ export type Ruta =
+@@ -10,10 +10,14 @@ export type Consulta = {
+   relato?: Relato;
+ };
+ export type Destino = Punto & { consulta?: Consulta; ver?: string; hasta?: string; continuar?: boolean };
++export type RutaCuadernos = { v: 'cuadernos'; id?: string; modo?: 'nuevo' | 'editar' };
++export const rutaCuadernos = '#/cuadernos';
++export const rutaCuaderno = (id: string) => rutaCuadernos + '/' + id;
+ export type Ruta =
    | { v: 'inicio' | 'guardados' | 'buscar'; q?: string }
    | { v: 'libros'; filtro?: 'AT' | 'NT' | 'todos' }
    | { v: 'ajustes' | 'paralelos' }
-+  | { v: 'cuadernos'; id?: string }
++  | RutaCuadernos
    | { v: 'jesus'; tema?: Tema }
    | { v: 'libro'; b: number }
    | ({ v: 'cap' } & Destino);
-@@ -32,6 +33,7 @@ export function leerRuta(): Ruta {
+@@ -32,6 +36,11 @@ export function leerRuta(): Ruta {
    const p = location.hash.replace(/^#\/?/, '').split('/');
    if (p[0] === 'libros') return { v:'libros', filtro: p[1] === 'AT' || p[1] === 'NT' ? p[1] : 'todos' };
    if (p[0] === 'guardados') return { v: 'guardados' };
-+  if (p[0] === 'cuadernos') return { v: 'cuadernos', id: idCuaderno.test(p[1] ?? '') ? p[1] : undefined };
++  if (p[0] === 'cuadernos') {
++    if (p[1] === 'nuevo') return { v: 'cuadernos', modo: 'nuevo' };
++    const id = idCuaderno.test(p[1] ?? '') ? p[1] : undefined;
++    return { v: 'cuadernos', id, modo: id && p[2] === 'editar' ? 'editar' : undefined };
++  }
    if (p[0] === 'buscar') return { v: 'buscar' };
    if (p[0] === 'ajustes') return { v: 'ajustes' };
    const pasaje = (consulta: Consulta): Ruta => ({ v: 'cap', ...destinoCita(consulta.cita), consulta });
