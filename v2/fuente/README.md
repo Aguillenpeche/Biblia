@@ -1,6 +1,6 @@
-# Sagrada Biblia 2.0.3
+# Sagrada Biblia 2.0.4
 
-[Abrir Sagrada Biblia](https://aguillenpeche.github.io/Biblia/v2/)
+[Abrir Sagrada Biblia](https://antonio-guillen-peche.github.io/Biblia/v2/)
 
 La zona de la hora y la batería conserva el color de la cabecera durante el cierre de las ventanas. Al comprobar la transición, revisar también el desplazamiento largo y los fondos Claro y Noche.
 
