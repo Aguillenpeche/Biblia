@@ -772,8 +772,8 @@ blockquote {
   left: 50%;
   bottom: var(--subrayar-pie, calc(86px + var(--relleno)));
   transform: translateX(-50%);
-  width: min(304px, calc(100vw - 20px));
-  padding: 8px 10px 6px;
+  width: min(390px, calc(100vw - 24px));
+  padding: 12px;
   border: 1px solid var(--line2);
   border-radius: 20px;
   background: var(--card);
@@ -785,8 +785,16 @@ blockquote {
   font-weight: 750;
 }
 .subrayar-seleccion .paleta {
-  margin: 0;
-  gap: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
+  justify-items: center;
+  gap: 10px;
+  margin: 8px 0 0;
+}
+@media (max-width: 363px) {
+  .subrayar-seleccion .paleta {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
+  }
 }
 body:has(.reproductor) .subrayar-seleccion {
   --subrayar-pie: calc(157px + var(--relleno));

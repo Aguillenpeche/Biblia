@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { colores, type Rango } from './archivo';
 import { Ico } from './comun';
 import { leerSeleccion } from './subrayados';
@@ -34,17 +34,11 @@ export function SubrayarSeleccion({ lectura, colorDelTramo, subrayar }: {
   colorDelTramo: (rango: Rango) => string;
   subrayar: (rango: Rango, color: string) => boolean;
 }) {
-  const [seleccionada, seleccionar] = useState<{ rango: Rango; arriba: boolean } | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [seleccionada, seleccionar] = useState<Rango | null>(null);
   useEffect(() => {
     function actualizar() {
-      const seleccion = document.getSelection();
-      const rango = lectura.current && leerSeleccion(lectura.current, seleccion);
-      if (!rango || !seleccion) return seleccionar(null);
-      const rect = seleccion.getRangeAt(0).getBoundingClientRect();
-      const controles = document.querySelector('.reproductor') ?? document.querySelector('.tabs');
-      const pie = controles?.getBoundingClientRect().top || window.innerHeight - 60;
-      const cabecera = document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 0;
-      seleccionar({ rango, arriba: rect.bottom > pie - 92 && rect.top > cabecera + 90 });
+      seleccionar(lectura.current && leerSeleccion(lectura.current, document.getSelection()));
     }
     document.addEventListener('selectionchange', actualizar);
     window.addEventListener('scroll', actualizar, { passive: true });
@@ -57,18 +51,29 @@ export function SubrayarSeleccion({ lectura, colorDelTramo, subrayar }: {
     };
   }, [lectura]);
 
+  useLayoutEffect(() => {
+    const caja = panel.current;
+    const seleccion = document.getSelection();
+    if (!caja || !seleccion?.rangeCount) return;
+    const rect = seleccion.getRangeAt(0).getBoundingClientRect();
+    const controles = document.querySelector('.reproductor') ?? document.querySelector('.tabs');
+    const pie = controles?.getBoundingClientRect().top || window.innerHeight - 60;
+    const cabecera = document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 0;
+    const espacio = caja.offsetHeight + 10;
+    caja.toggleAttribute('data-arriba', rect.bottom > pie - espacio && rect.top > cabecera + espacio);
+  }, [seleccionada]);
+
   if (!seleccionada) return null;
-  const { rango, arriba } = seleccionada;
   return (
-    <div className="subrayar-seleccion" data-arriba={arriba || undefined}>
+    <div ref={panel} className="subrayar-seleccion">
       <div className="subrayar-titulo">Subrayar</div>
       <PaletaSubrayado
-        tono={colorDelTramo(rango)}
+        tono={colorDelTramo(seleccionada)}
         conservarSeleccion
         aplicar={(color) => {
           const seleccion = document.getSelection();
           const actual = lectura.current && leerSeleccion(lectura.current, seleccion);
-          if (!subrayar(actual || rango, color)) return;
+          if (!subrayar(actual || seleccionada, color)) return;
           seleccion?.removeAllRanges();
           seleccionar(null);
         }}
