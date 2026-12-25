@@ -1,7 +1,7 @@
 {
   "name": "biblia-navarra",
   "private": true,
-  "version": "2.0.6",
+  "version": "2.0.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.2",
+    "jspdf": "4.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

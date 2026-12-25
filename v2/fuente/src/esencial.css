@@ -91,11 +91,6 @@ main {max-width:668px}
 .tabs a {gap:4px;font-size:clamp(10px,2.9vw,12px);font-weight:660;letter-spacing:-.01em;border-radius:40px}
 .tabs a.on {font-weight:760}
 .tabs a .ico {width:21px;height:21px;stroke-width:1.62}
-.tabs .indicador {
-  top:6px;left:8px;width:calc((100% - 16px)/4);height:calc(100% - 12px);
-  border-radius:36px;background:var(--tint);z-index:-1
-}
-.tabs .indicador:after {display:none}
 .reproductor,.aviso {bottom:calc(83px + var(--relleno))}
 .reproductor button.grande {color:var(--paper)}
 .reproductor + .tabs + .aviso {bottom:calc(154px + var(--relleno))}
@@ -143,7 +138,6 @@ dialog::backdrop {background:#0e10202b}
   .continuar a {gap:8px;padding-inline:13px;font-size:14px}
   .titulo-explorar a {font-size:12px}
   .tabs {height:66px;padding-inline:5px}
-  .tabs .indicador {left:5px;width:calc((100% - 10px)/4)}
 }
 @media(prefers-reduced-motion:no-preference) {
   .continuar > *, .acceso, .verso-hoy, .marcar-inicio {transition:transform .17s var(--curva-lector), opacity .17s}

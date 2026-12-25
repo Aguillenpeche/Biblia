@@ -1,6 +1,8 @@
-# Sagrada Biblia 2.0.6
+# Sagrada Biblia 2.0.7
 
 [Abrir Sagrada Biblia](https://antonio-guillen-peche.github.io/Biblia/v2/)
+
+El menú inferior permite cambiar de sección con un toque o arrastrando la pestaña. En **Guardados → Cuadernos** puedes crear, renombrar y eliminar cuadernos, reunir pasajes con notas y descargar el PDF. Los cuadernos se incluyen en las copias de seguridad de esta edición.
 
 La zona de la hora y la batería conserva el color de la cabecera durante el cierre de las ventanas. Al comprobar la transición, revisar también el desplazamiento largo y los fondos Claro y Noche.
 

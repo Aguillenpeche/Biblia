@@ -24,6 +24,7 @@ const ICONOS: Record<string, string> = {
   cerrar: 'M6 6l12 12M6 18L18 6',
   ampliar: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
   reducir: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
+  papelera: 'M4 6h16M9 6V3h6v3m3 0-1 14H7L6 6m4 4v6m4-6v6',
   nota: 'M13 4H4v16h16v-9M9 15l1-4L19 2l3 3-9 9z',
   compartir: 'M8 9H4v12h16V9h-4M12 15V2m-5 5l5-5 5 5',
   visto: 'M4 13l5 5L20 6',

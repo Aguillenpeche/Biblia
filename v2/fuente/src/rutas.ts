@@ -1,7 +1,7 @@
 import { listaLibros, nombreCap, type Libro } from './datos';
 import { escenas } from './escenas';
 import { destinoCita, temas, relatos, type Tema, type Cita, type Relato } from './itinerarios';
-import { patron, punto, type Punto } from './archivo';
+import { idCuaderno, patron, punto, type Punto } from './archivo';
 export type Consulta = {
   titulo: string;
   cita: Cita;
@@ -10,10 +10,14 @@ export type Consulta = {
   relato?: Relato;
 };
 export type Destino = Punto & { consulta?: Consulta; ver?: string; hasta?: string; continuar?: boolean };
+export type RutaCuadernos = { v: 'cuadernos'; id?: string; modo?: 'nuevo' | 'editar' };
+export const rutaCuadernos = '#/cuadernos';
+export const rutaCuaderno = (id: string) => rutaCuadernos + '/' + id;
 export type Ruta =
   | { v: 'inicio' | 'guardados' | 'buscar'; q?: string }
   | { v: 'libros'; filtro?: 'AT' | 'NT' | 'todos' }
   | { v: 'ajustes' | 'paralelos' }
+  | RutaCuadernos
   | { v: 'jesus'; tema?: Tema }
   | { v: 'libro'; b: number }
   | ({ v: 'cap' } & Destino);
@@ -32,6 +36,11 @@ export function leerRuta(): Ruta {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   if (p[0] === 'libros') return { v:'libros', filtro: p[1] === 'AT' || p[1] === 'NT' ? p[1] : 'todos' };
   if (p[0] === 'guardados') return { v: 'guardados' };
+  if (p[0] === 'cuadernos') {
+    if (p[1] === 'nuevo') return { v: 'cuadernos', modo: 'nuevo' };
+    const id = idCuaderno.test(p[1] ?? '') ? p[1] : undefined;
+    return { v: 'cuadernos', id, modo: id && p[2] === 'editar' ? 'editar' : undefined };
+  }
   if (p[0] === 'buscar') return { v: 'buscar' };
   if (p[0] === 'ajustes') return { v: 'ajustes' };
   const pasaje = (consulta: Consulta): Ruta => ({ v: 'cap', ...destinoCita(consulta.cita), consulta });

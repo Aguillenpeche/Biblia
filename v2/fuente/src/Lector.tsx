@@ -16,6 +16,7 @@ import { type Pasaje, type Ultimo, type Rango, igual } from './archivo';
 import { link, type Destino } from './rutas';
 import { Creditos, Ico } from './comun';
 import { Editor, type Verso, type Edicion } from './Pasaje';
+import type { CitaCuaderno } from './archivo';
 import { SubrayarSeleccion } from './PaletaSubrayado';
 import { colorDelRango, editarSubrayado, indiceDeSubrayado, tonosDelCapitulo, trozosDeTexto } from './subrayados';
 import { comparar, evangelistas, referenciaBreve } from './itinerarios';
@@ -28,6 +29,7 @@ type Props = {
   voz: { estado: EstadoVoz; bloque: number };
   pasajes: Pasaje[];
   guardar: (p: Pasaje) => boolean;
+  anadirCuaderno: (cita: CitaCuaderno) => void;
   actualizarPasajes: (cambiar: (pasajes: Pasaje[]) => Pasaje[], mensaje?: string) => boolean;
   posicion: (d: Ultimo) => void;
   ultimo: Ultimo | null;
@@ -96,6 +98,7 @@ export function Lector({
   voz,
   pasajes,
   guardar,
+  anadirCuaderno,
   actualizarPasajes,
   posicion,
   ultimo,
@@ -450,6 +453,7 @@ export function Lector({
               cerrar={() => elegir(null)}
               escuchar={escuchar}
               guardar={guardar}
+              anadirCuaderno={anadirCuaderno}
               colorDelTramo={colorDelTramo}
               subrayar={subrayar}
             />,

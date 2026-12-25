@@ -17,10 +17,12 @@ import './copias.css';
 import './movil.css';
 import './explorar.css';
 import './esencial.css';
+import './cuaderno.css';
 import './borde-ios.js';
 import { AjustesLectura, BotonAa } from './menus/Menus';
 import { useAjusteMenus } from './menus/Desenfoque';
-import { Indicador, usePaso, type Paso } from './menus/Transiciones';
+import { usePaso, type Paso } from './menus/Transiciones';
+import { MenuCristal } from './menus/MenuCristal';
 import { Inicio, nombreLibro } from './Inicio';
 import { AjustesPortada, JesusMeHabla, Paralelos } from './Explorar';
 import { portadaInicial, portadaValida } from './escenas';
@@ -40,6 +42,8 @@ import {
   type Ajustes,
   type Archivo,
   type Punto,
+  type Cuaderno,
+  type CitaCuaderno,
 } from './archivo';
 import { Ico, Simbolo, Ventana } from './comun';
 import { crearLector, type EstadoVoz } from './voz';
@@ -49,7 +53,8 @@ import { Lector } from './Lector';
 import { Copias } from './Copias.jsx';
 import { PanelAa, OpcionesVoz } from './Ajustes';
 import { useVersion, version } from './version';
-import { leerRuta } from './rutas';
+import { leerRuta, rutaCuaderno, rutaCuadernos } from './rutas';
+import { Cuadernos, AccesoCuadernos, ElegirCuaderno } from './Cuadernos';
 
 const raiz = document.getElementById('root')!;
 
@@ -134,6 +139,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
   const [ruta, navegar] = useState(leerRuta);
   const ajusteMenus = useAjusteMenus();
   const contenido = useRef<HTMLElement>(null);
+  const scrollCuadernos = useRef(new Map<string, number>());
   const intencion = useRef<{ hash: string; paso: Paso } | null>(null);
   function indicarPaso(enlace: HTMLAnchorElement, paso: Paso) {
     intencion.current = enlace.hash === location.hash ? null : { hash: enlace.hash, paso };
@@ -144,6 +150,8 @@ function Biblia({ libros }: { libros: Libro[] }) {
   });
   const [marcas, marcar] = useState<Marca[]>(() => tomar<Marca[]>('guardados', []).filter(punto));
   const [pasajes, ponerPasajes] = useState<Pasaje[]>(() => tomar<Pasaje[]>('pasajes', []).filter(punto));
+  const [cuadernos, ponerCuadernos] = useState<Cuaderno[]>(() => tomar('cuadernos', []));
+  const [citaCuaderno, elegirCuaderno] = useState<CitaCuaderno | null>(null);
   const [ultimo, situar] = useState<Ultimo | null>(() => {
     const u = tomar<Ultimo | null>('ultimo', null);
     return u && punto(u) ? u : null;
@@ -179,6 +187,9 @@ function Biblia({ libros }: { libros: Libro[] }) {
         ajustar(datos.ajustes);
         marcar(datos.guardados);
         ponerPasajes(datos.pasajes);
+        ponerCuadernos(datos.cuadernos);
+        abrir(null);
+        elegirCuaderno(null);
         ult.current = datos.ultimo;
         situar(datos.ultimo);
         if (location.hash !== '#/') {
@@ -220,13 +231,18 @@ function Biblia({ libros }: { libros: Libro[] }) {
     const cambio = (e: HashChangeEvent) => {
       const anterior = new URL(e.oldURL).hash;
       const r = leerRuta();
+      if (anterior === rutaCuadernos || anterior.startsWith(rutaCuadernos + '/')) {
+        scrollCuadernos.current.set(anterior, window.scrollY);
+      }
       if (seguir.current !== location.hash) seguir.current = '';
       if (desdeInicio.current !== location.hash) motor.parar();
       desdeInicio.current = '';
       abrir(null);
+      elegirCuaderno(null);
       avisar('');
       situar(ult.current);
-      volver(r.v === 'cap' && ['#/buscar', '#/guardados','#/',''].includes(anterior) ? anterior || '#/' : '');
+      volver(r.v === 'cap' && (['#/buscar', '#/guardados','#/',''].includes(anterior) ||
+        anterior.startsWith(rutaCuadernos + '/')) ? anterior || '#/' : '');
       if (r.v !== 'cap') ampliar(false);
       navegar(r);
     };
@@ -246,7 +262,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
   // Los tres filtros de Libros comparten pantalla, foco y posición de desplazamiento.
   const clave = ruta.v === 'libros' ? '#/libros' : location.hash || '#/';
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo(0, scrollCuadernos.current.get(clave) ?? 0);
   }, [clave]);
   usePaso(contenido, ruta, (desde, hasta) => {
     const accion = intencion.current;
@@ -258,6 +274,8 @@ function Biblia({ libros }: { libros: Libro[] }) {
     }
     if (hasta.v === 'inicio' || desde.v === 'cap' ||
         (desde.v === 'libro' && hasta.v === 'libros') ||
+        (desde.v === 'cuadernos' && (hasta.v === 'guardados' ||
+          (hasta.v === 'cuadernos' && !hasta.modo && (desde.modo || !hasta.id)))) ||
         (desde.v === 'jesus' && desde.tema && hasta.v === 'jesus' && !hasta.tema)) return 'back';
     return 'forward';
   });
@@ -327,6 +345,14 @@ function Biblia({ libros }: { libros: Libro[] }) {
     if (mensaje) avisar(mensaje);
     return true;
   }
+  function actualizarCuadernos(cambio: (actuales: Cuaderno[]) => Cuaderno[]) {
+    const actuales = tomar('cuadernos', cuadernos);
+    const siguientes = cambio(actuales);
+    if (siguientes === actuales || !escribir('cuadernos', siguientes)) return false;
+    ponerCuadernos(siguientes);
+    servicio.automatica();
+    return true;
+  }
   function guardarPasaje(p: Pasaje) {
     return actualizarPasajes((actuales) => {
       const existente = actuales.find((x) => misma(x, p));
@@ -338,17 +364,25 @@ function Biblia({ libros }: { libros: Libro[] }) {
     });
   }
   const seleccionado = esCap && marcas.some((m) => igual(m, ruta));
+  const listaCuadernos = ruta.v === 'cuadernos' && !ruta.id && !ruta.modo;
+  const tituloCuadernos = ruta.v === 'cuadernos' && (
+    ruta.modo === 'nuevo' ? 'Nuevo cuaderno' :
+    ruta.modo === 'editar' ? 'Editar cuaderno' :
+    ruta.id ? 'Cuaderno' : 'Cuadernos'
+  );
   const titulo = esCap
     ? nombreLibro(l!)
-    : ({ libro: 'Capítulos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
-        jesus: 'Jesús me habla', paralelos: 'En paralelo', libros: 'Libros', inicio: '' })[ruta.v];
+    : tituloCuadernos || ({ libro: 'Capítulos', buscar: 'Buscar', guardados: 'Guardados', ajustes: 'Ajustes',
+        jesus: 'Jesús me habla', paralelos: 'En paralelo', libros: 'Libros', inicio: '', cuadernos: 'Cuadernos' })[ruta.v];
   const atras = esCap
     ? ruta.consulta?.atras || previa || '#/l/' + (ruta.b + 1)
+    : ruta.v === 'cuadernos' ? listaCuadernos ? '#/guardados'
+      : ruta.modo === 'editar' && ruta.id ? rutaCuaderno(ruta.id) : rutaCuadernos
     : ruta.v === 'libro' ? '#/libros/'+l!.te
     : ruta.v === 'jesus' && ruta.tema ? '#/jesus'
     : ruta.v !== 'inicio' ? '#/' : '';
   const atrastxt = 'Volver';
-  const pestana = ruta.v === 'guardados' ? 2 : ruta.v === 'ajustes' ? 3 :
+  const pestana = ruta.v === 'guardados' || ruta.v === 'cuadernos' ? 2 : ruta.v === 'ajustes' ? 3 :
     ['libros','libro','cap','buscar'].includes(ruta.v) ? 1 : 0;
   function escucharEnInicio(destino:string, bloques:string[], desde:number){
     desdeInicio.current=destino;
@@ -378,7 +412,9 @@ function Biblia({ libros }: { libros: Libro[] }) {
           <span />
         )}
         {titulo && (
-          <div className="bt">
+          <div className="bt"
+            role={ruta.v === 'cuadernos' && (listaCuadernos || ruta.modo) ? 'heading' : undefined}
+            aria-level={ruta.v === 'cuadernos' && (listaCuadernos || ruta.modo) ? 1 : undefined}>
             {esCap ? (
               <button
                 className="modo"
@@ -417,12 +453,16 @@ function Biblia({ libros }: { libros: Libro[] }) {
         <Ventana titulo="Copias de seguridad" cerrar={cerrar} tipo="copias">
           <Copias
             servicio={servicio}
-            contenido="Se guardan automáticamente los capítulos, los pasajes, las notas, los subrayados, los ajustes y el último punto de lectura en este dispositivo."
+            contenido="Se guardan automáticamente los cuadernos, los capítulos, los pasajes, las notas, los subrayados, los ajustes y el último punto de lectura en este dispositivo."
           />
         </Ventana>
       )}
       {(avisos.visible || (avisos.pendiente && ruta.v === 'inicio' && !panel && voz.estado === 'parada')) &&
         avisos.ventana}
+      {citaCuaderno && <ElegirCuaderno
+        cita={citaCuaderno} cuadernos={cuadernos} actualizar={actualizarCuadernos}
+        cerrar={() => elegirCuaderno(null)} avisar={avisar}
+      />}
       <main ref={contenido} key={clave} data-vista={ruta.v}>
         {ruta.v==='inicio' && <Inicio libros={libros} aj={aj} ultimo={ultimo} marcas={marcas} alternar={alternar} escuchar={escucharEnInicio}/>}
         {ruta.v==='ajustes' && <AjustesLectura letra={()=>abrir('aa')} voz={()=>abrir('voz')}
@@ -444,6 +484,7 @@ function Biblia({ libros }: { libros: Libro[] }) {
             voz={voz}
             pasajes={pasajes.filter((p) => igual(ruta, p))}
             guardar={guardarPasaje}
+            anadirCuaderno={elegirCuaderno}
             actualizarPasajes={actualizarPasajes}
             posicion={posicion}
             ultimo={ultimo}
@@ -454,9 +495,13 @@ function Biblia({ libros }: { libros: Libro[] }) {
           />
         )}
         {ruta.v === 'buscar' && <Buscar libros={libros} inicio={ruta.q} />}
-        {ruta.v === 'guardados' && (
+        {ruta.v === 'guardados' && <>
+          <AccesoCuadernos total={cuadernos.length} />
           <Guardados libros={libros} marcas={marcas} pasajes={pasajes} quitar={alternar} />
-        )}
+        </>}
+        {ruta.v === 'cuadernos' && <Cuadernos
+          ruta={ruta} cuadernos={cuadernos} actualizar={actualizarCuadernos} avisar={avisar}
+        />}
       </main>
       {voz.estado !== 'parada' && (
         <div className="reproductor" role="group" aria-label="Lectura en voz alta">
@@ -478,21 +523,21 @@ function Biblia({ libros }: { libros: Libro[] }) {
           </button>
         </div>
       )}
-      <nav className="tabs" aria-label="Navegación">
-        <Indicador desplazamiento={pestana * 100 + '%'}/>
+      <MenuCristal className="tabs" aria-label="Navegación" activa={pestana}>
         {['Inicio', 'Libros', 'Guardados', 'Ajustes'].map((t, i) => (
           <a
             key={t}
             href={['#/', '#/libros', '#/guardados', '#/ajustes'][i]}
+            draggable={false}
             onClick={e => indicarPaso(e.currentTarget,'tab')}
             aria-current={pestana === i ? 'page' : undefined}
             className={pestana === i ? 'on' : ''}
           >
             <Ico n={['inicio','libro','marca','rueda'][i]} />
-            {t}
+            <span>{t}</span>
           </a>
         ))}
-      </nav>
+      </MenuCristal>
       {aviso && (
         <div className="aviso" role="status">
           {aviso}
